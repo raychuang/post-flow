@@ -1,0 +1,29 @@
+#post-flow {
+	.app-header {
+		display: flex;
+		flex-direction: row;
+		align-items: baseline;
+	}
+    .app-title {
+        font-size: 1.5em;
+        font-weight: bold;
+        margin-bottom: 1em;
+		margin-right: 1em;
+    }
+	.form-row{
+		display:flex;
+		justify-content: flex-start;
+		align-items: center;
+		gap: 1em;
+	}
+	.help-text{
+		margin-top: calc(8px);
+		margin-bottom: 0px;
+		font-size: 12px;
+		font-style: normal;
+		color: rgb(117, 117, 117);
+	}
+	.app-save{
+		margin-top:1rem;
+	}
+}
