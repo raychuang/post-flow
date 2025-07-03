@@ -13,5 +13,8 @@
   "license": "GPL-2.0-or-later",
   "devDependencies": {
     "@wordpress/scripts": "^27.9.0"
+  },
+  "dependencies": {
+    "@codeamp/block-components": "0.0.1-beta.14"
   }
 }

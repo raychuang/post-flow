@@ -13,7 +13,7 @@
 	.form-row{
 		display:flex;
 		justify-content: flex-start;
-		align-items: center;
+		align-items: flex-end;
 		gap: 1em;
 	}
 	.help-text{
@@ -25,5 +25,29 @@
 	}
 	.app-save{
 		margin-top:1rem;
+	}
+	.schedule-row {
+		position: relative;
+	}
+	.allow-bg {
+		background-color: #e6ffe6;
+		padding: 0.5em;
+		border-radius: 4px;
+		margin-bottom: 0.5em;
+	}
+	.disallow-bg {
+		background-color: #ffe6e6;
+		padding: 0.5em;
+		border-radius: 4px;
+		margin-bottom: 0.5em;
+	}
+	.delete-icon {
+		position: absolute;
+		top: 0.5em;
+		right: 0.5em;
+		cursor: pointer;
+	}
+	.schedule-row .delete-icon:hover {
+		color: red;
 	}
 }

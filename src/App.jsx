@@ -17,7 +17,6 @@ const App = () => {
 	useEffect( () => {
 		getSettings( (data) => {
 			if (data) {
-				console.log(data);
 				setSettings(data);
 			}
 		});

@@ -66,12 +66,47 @@ function postflow_admin_enqueue_scripts($admin_page) {
             'in_footer' => true,
         )
     );
+	$publishTypes=array();
+	$publishCates=array();
+	$publishStatus=array();
+	$publishAuthors=array();
+	foreach(get_post_types( array( 'public' => true ), 'objects' ) as $post_type) {
+		$publishTypes[] = array(
+			'value' => $post_type->name,
+			'label' => $post_type->label,
+		);
+	}
+	foreach(get_categories( array( 'hide_empty' => false ) ) as $category) {
+		$publishCates[] = array(
+			'value' => $category->term_id,
+			'label' => $category->name,
+		);
+	}
+	foreach(get_post_statuses() as $name=>$label) {
+		$publishStatus[] = array(
+			'value' => $name,
+			'label' => $label,
+		);
+	}
+	wp_enqueue_script(
+		'postflow-script-settings',
+		plugins_url( 'build/settings.js', __FILE__ ),
+		array_merge( $asset['dependencies'], array( 'postflow-script' ) ),
+		$asset['version'],
+		array(
+			'in_footer' => true,
+		)
+	);
 	wp_localize_script(
         'postflow-script',
         'postflowData',
         array(
 			'default_settings' => postflow_default_settings(),
             'textdomain' => POSTFLOW_TEXTDOMAIN,
+			'publish_types' =>$publishTypes ,
+			'publish_cates' => $publishCates,
+			'publish_status' => $publishStatus,
+			'publish_authors' => postflow_get_authors(),
         )
     );
 	wp_enqueue_style(
@@ -87,8 +122,30 @@ function postflow_admin_enqueue_scripts($admin_page) {
     );
 }
 
+function postflow_get_authors() {
+	$roles = array( 'publish_posts' );
+	foreach( wp_roles()->roles as $role_slug => $role ) {
+		if( ! empty( $role['capabilities']['publish_posts'] ) ) {
+			$roles[] = $role_slug;
+		}
+	}
+	$authors = get_users( array(
+		'role__in' => $roles,
+		'fields' => array( 'ID', 'display_name' ),
+	));
+	$author_list = array();
+	foreach ( $authors as $author ) {
+		$author_list[] = array(
+			'value' => $author->ID,
+			'label' => $author->display_name,
+		);
+	}
+	return $author_list;
+}
+
 function postflow_default_settings() {
 	return array(
+		'version' => '0.1.0',
 		'enable' => true,
 		'trigger' => array(
 			'value' => 1,
@@ -97,15 +154,41 @@ function postflow_default_settings() {
 		'publish_count' => 1,
 		'max_count' => 24,
 		'random_mode' => false,
-		'recycle_mode' => false,
+		'recycle' => array(
+			'enable' => false,
+			'as_new' => false,
+			'history_day' => false,
+			'min_age' => array(
+				'value' => 0,
+				'unit' => 'days',
+			),
+		),
+		'publish_type' => array( 'post'),
+		'publish_cate' => array(),
+		'publish_status' =>array('pending'),
+		'publish_author' => array(),
+		'schedule'=>array()
 	);
 }
 
 
 function post_flow_settings() {
+    // 检查设置是否存在，不存在则写入默认值
+    $current_settings = get_option('post_flow_settings');
+    if ($current_settings === false) {
+        add_option('post_flow_settings', postflow_default_settings());
+    } else {
+        // 这里可以做结构迁移等逻辑，例如：
+        // if (empty($current_settings['某新字段'])) { ... }
+        // 也可以做版本号判断升级
+    }
+
     $schema  = array(
         'type'       => 'object',
         'properties' => array(
+			'version' => array(
+				'type' => 'string',
+			),
 			'enable'=>array(
 				'type' => 'boolean',
 			),
@@ -135,9 +218,86 @@ function post_flow_settings() {
 			'random_mode'=>array(
 				'type' => 'boolean',
 			),
-			'recycle_mode'=>array(
-				'type'=>'boolean',
-			)
+			'recycle'=>array(
+				'type'=>'object',
+				'properties' => array(
+					'enable' => array(
+						'type' => 'boolean',
+					),
+					'as_new' => array(
+						'type' => 'boolean',
+					),
+					'history_day'=>array(
+						'type' => 'boolean',
+					),
+					'min_age'=>array(
+						'type' => 'object',
+						'properties' => array(
+							'value' => array(
+								'type' => 'integer',
+							),
+							'unit' => array(
+								'type' => 'string',
+								'enum' => array(
+									'seconds',
+									'minutes',
+									'hours',
+									'days',
+								),
+							),
+						),
+					)
+				),
+			),
+			'schedule' => array(
+				'type' => 'array',
+				'items' => array(
+					'type' => 'object',
+					'properties' => array(
+						'type' => array(
+							'type' => 'boolean',
+						),
+						'weekday' => array(
+							'type' => 'integer',
+							'enum' => range(0, 7),
+						),
+						'timefrom' => array(
+							'type' => 'string',
+							'pattern' => '^(0[0-9]|1[0-9]|2[0-3]):[0-5][0-9]$',
+						),
+						'timeto' => array(
+							'type' => 'string',
+							'pattern' => '^(0[0-9]|1[0-9]|2[0-3]):[0-5][0-9]$',
+						),
+					),
+				),
+			),
+			'publish_type' => array(
+				'type' => 'array',
+				'items' => array(
+					'type' => 'string',
+					'enum' => get_post_types( array( 'public' => true ), 'names' ),
+				)
+			),
+			'publish_cate' => array(
+				'type' => 'array',
+				'items' => array(
+					'type' => 'integer',
+				)
+			),
+			'publish_status' => array(
+				'type' => 'array',
+				'items' => array(
+					'type' => 'string',
+					'enum' => array_keys( get_post_statuses()),
+				)
+			),
+			'publish_author' => array(
+				'type' => 'array',
+				'items' => array(
+					'type' => 'integer',
+				)
+			),
         ),
     );
 
