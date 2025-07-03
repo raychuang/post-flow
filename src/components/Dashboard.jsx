@@ -147,11 +147,31 @@ const Dashboard = () => {
 						<CheckboxControl
 							__nextHasNoMarginBottom
 							checked={settings.random_mode || false}
-							help={__('Pick random items to publish,otherwise it will pick the oldest items first.',TEXTDOMAIN)}
+							help={__('Pick random items to publish,otherwise it will pick the oldest items first',TEXTDOMAIN)}
 							label="Random Publish?"
 							onChange={(val) => {setSettings({...settings, random_mode: val})}}
 							/>
 					</PanelRow>
+					<PanelRow>
+						<CheckboxControl
+							__nextHasNoMarginBottom
+							checked={settings.restart_on_manual || false}
+							help={__('Restart the schedule when a post is published manually or by other plugins',TEXTDOMAIN)}
+							label="Restart Schedule?"
+							onChange={(val) => {setSettings({...settings, restart_on_manual: val})
+							}}
+							/>
+					</PanelRow>
+					<PanelRow>
+						<CheckboxControl
+							__nextHasNoMarginBottom
+							checked={settings.debug_mode || false}
+							help={__('Enable debug mode to log more information.',TEXTDOMAIN)}
+							label="Debug Mode?"
+							onChange={(val) => {setSettings({...settings, debug_mode: val})}}
+							/>
+					</PanelRow>
+
 					<PanelRow>
 						<CheckboxControl
 							__nextHasNoMarginBottom

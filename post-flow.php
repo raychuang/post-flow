@@ -10,8 +10,42 @@
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       postflow
  */
-
+require_once plugin_dir_path(__FILE__) . 'PostFlowSchedule.php';
 define('POSTFLOW_TEXTDOMAIN', 'postflow');
+define('POSTFLOW_SETTING_VERSION', '1.0');
+
+register_activation_hook(__FILE__, 'postflow_activate');
+register_deactivation_hook(__FILE__, 'postflow_deactivate');
+
+function postflow_activate() {
+	db_install();
+}
+
+function postflow_deactivate() {
+	delete_option('post_flow_settings');
+	global $wpdb;
+	$table_name = $wpdb->prefix . 'pfs_log';
+	$wpdb->query("DROP TABLE IF EXISTS $table_name");
+}
+
+function db_install(){
+	global $wpdb;
+	$table_name = $wpdb->prefix . 'pfs_log';
+
+	require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
+
+	$charset_collate = $wpdb->get_charset_collate();
+
+	$sql = "CREATE TABLE $table_name (
+		id INT(11) UNSIGNED NOT NULL AUTO_INCREMENT,
+		date DATETIME DEFAULT '0000-00-00 00:00:00' NOT NULL,
+		msg TEXT NOT NULL,
+		level TINYINT(2) UNSIGNED NOT NULL,
+		PRIMARY KEY (id)
+	) $charset_collate;";
+
+	dbDelta($sql);
+}
 
 add_action( 'admin_menu', 'postflow_init_menu' );
 
@@ -40,6 +74,23 @@ function postflow_admin_page() {
         '<div class="wrap" id="post-flow">%s</div>',
         esc_html__( 'Loading…',POSTFLOW_TEXTDOMAIN )
     );
+}
+
+add_filter('plugin_action_links', 'postflow_plugin_action_links', 10, 2);
+
+function postflow_plugin_action_links($links, $file) {
+    static $this_plugin;
+
+    if (!$this_plugin) {
+        $this_plugin = plugin_basename(__FILE__);
+    }
+
+    if ($file == $this_plugin) {
+        $settings_link = '<a href="' . get_admin_url() . 'options-general.php?page=postflow">Settings</a>';
+        array_unshift($links, $settings_link);
+    }
+
+    return $links;
 }
 
 add_action( 'admin_enqueue_scripts', 'postflow_admin_enqueue_scripts' );
@@ -145,7 +196,7 @@ function postflow_get_authors() {
 
 function postflow_default_settings() {
 	return array(
-		'version' => '0.1.0',
+		'version' => POSTFLOW_SETTING_VERSION,
 		'enable' => true,
 		'trigger' => array(
 			'value' => 1,
@@ -154,6 +205,8 @@ function postflow_default_settings() {
 		'publish_count' => 1,
 		'max_count' => 24,
 		'random_mode' => false,
+		'restart_on_manual' => true,
+		'debug_mode' => false,
 		'recycle' => array(
 			'enable' => false,
 			'as_new' => false,
@@ -216,6 +269,12 @@ function post_flow_settings() {
 				'type' => 'integer',
 			),
 			'random_mode'=>array(
+				'type' => 'boolean',
+			),
+			'restart_on_manual'=>array(
+				'type' => 'boolean',
+			),
+			'debug_mode'=>array(
 				'type' => 'boolean',
 			),
 			'recycle'=>array(
@@ -313,4 +372,10 @@ function post_flow_settings() {
         )
     );
 }
-add_action( 'init', 'post_flow_settings' );
+add_action( 'admin_init', 'post_flow_settings' );
+
+
+function pfs_initialize_plugin() {
+    new PostFlowSchedule();
+}
+add_action('plugins_loaded', 'pfs_initialize_plugin');
