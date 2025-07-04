@@ -82,7 +82,6 @@ const Dashboard = () => {
 		});
 	}
 	const removeSchedule = (index) => {
-		console.log('removeSchedule', index);
 		const newSchedule = [...settings.schedule];
 		newSchedule.splice(index, 1);
 		setSettings({...settings, schedule: newSchedule});
@@ -227,7 +226,7 @@ const Dashboard = () => {
 						{settings.schedule.map((item,index) => (
 							<div className={item.type ? "schedule-row allow-bg":"schedule-row disallow-bg"}>
 								{displayScheduleRow(item)}
-								<Button  onclick={() =>{removeSchedule(index)}} className="delete-icon" icon="trash" size='small'/>
+								<Button  onClick={() =>{removeSchedule(index)}} className="delete-icon" icon="trash" size='small'/>
 							</div>
 						))}
 					</div>
@@ -279,10 +278,6 @@ const Dashboard = () => {
 								options={ window.postflowData.publish_status || [] }
 								onChange={ value => setSettings({ ...settings, publish_status: value }) }
 							/>
-						</div>
-					</PanelRow>
-					<PanelRow>
-						<div className="form-row">
 							<MultiSelectControl
 								label={__( 'Publish Category', TEXTDOMAIN ) }
 								value={ settings.publish_cate || [] }
@@ -296,6 +291,7 @@ const Dashboard = () => {
 								onChange={ value => setSettings({ ...settings, publish_author: value }) }
 							/>
 						</div>
+
 					</PanelRow>
 					<div className="help-text">{__( 'Leave blank for no limit.', TEXTDOMAIN )}</div>
 				</PanelBody>

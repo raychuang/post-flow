@@ -7,7 +7,7 @@ class PostFlowSchedule {
      * The custom cron hook name.
      * @var string
      */
-    private const CRON_HOOK = 'pfs_auto_post_hook';
+    public const CRON_HOOK = 'pfs_auto_post_hook';
 
     /**
      * The custom cron schedule name.
@@ -42,15 +42,13 @@ class PostFlowSchedule {
     private static bool $is_self_update = false;
 
 
-    /**
-     * Constructor.
-     *
-     * @param string $plugin_file The main plugin file path (__FILE__).
-     */
-	public function __construct(array $config) {
+	public function __construct(array $config,bool $is_reload = false) {
         $this->config = $config;
         if ($this->config['enable']) {
-            $this->register_runtime_hooks();
+			$this->manage_cron_schedule();
+           	if (!$is_reload) {
+            	$this->register_runtime_hooks();
+        	}
         }
     }
 
@@ -72,23 +70,15 @@ class PostFlowSchedule {
     }
 
     /**
-     * Schedules or clears the main cron event based on configuration.
-     * 这个方法现在是公开的，因为引导器需要调用它。
+     * Customize cron recurring schedule based on plugin settings.
+	 * This function is called during plugin initialization.
      */
-    public function manage_cron_schedule(): void {
-        wp_clear_scheduled_hook(self::CRON_HOOK);
-
-        if ($this->config['enable']) {
-            // 使用你的 time_to_seconds 辅助函数 (可以设为 public static)
-            $interval = self::time_to_seconds($this->config['trigger']['value'], $this->config['trigger']['unit']);
-
-            // 确保事件不会重复安排
-            if (!wp_next_scheduled(self::CRON_HOOK)) {
-                wp_schedule_event(time() + $interval, self::CRON_SCHEDULE, self::CRON_HOOK);
-            }
+    private function manage_cron_schedule(): void {
+        if (!wp_next_scheduled(self::CRON_HOOK)) {
+			$interval = self::time_to_seconds($this->config['trigger']['value'], $this->config['trigger']['unit']);
+            wp_schedule_event(time() + $interval, self::CRON_SCHEDULE, self::CRON_HOOK);
         }
     }
-
 
     /*
      * Schedules the main cron event.
