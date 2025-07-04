@@ -1,8 +1,9 @@
 import { useState,useEffect } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
-import {Button ,Panel, PanelBody, PanelRow,TextControl,CustomSelectControl,CheckboxControl,SelectControl,Icon} from '@wordpress/components';
+import {Button ,Panel, PanelBody, PanelRow,TextControl,CustomSelectControl,CheckboxControl,SelectControl} from '@wordpress/components';
 import { getSettings,useSaveSettings,TEXTDOMAIN } from '../utils/utils';
 import { MultiSelectControl } from '@codeamp/block-components';
+import LogViewer from './LogViewer';
 
 const Dashboard = () => {
 	const [settings, setSettings] = useState(window.postflowData.default_settings || {});
@@ -111,7 +112,7 @@ const Dashboard = () => {
 									__nextHasNoMarginBottom={true}
 								/>
 								<CustomSelectControl
-									onChange={(unit) => {setSettings({...settings, trigger: {...settings.trigger, unit: unit}})}}
+									onChange={(v) => {setSettings({...settings, trigger: {...settings.trigger, unit: v.selectedItem.key}})}}
 									options={options}
 									hideLabelFromVision={true}
 									value={(settings.trigger && settings.trigger.unit) ? options.find((item) => item.key ===settings.trigger.unit) : options[0]}
@@ -132,8 +133,8 @@ const Dashboard = () => {
 								__nextHasNoMarginBottom={true}
 							/>
 							<TextControl
-								onChange={(text)=>{setSettings({...settings, max_count: text})}}
-								value={settings.max_count || 10}
+								onChange={(text)=>{setSettings({...settings, daily_limit: text})}}
+								value={settings.daily_limit || 0}
 								label={__( 'Max count', TEXTDOMAIN )}
 								help={__( 'Max number of items to be published daily,0 for no limit.', TEXTDOMAIN )}
 								type="number"
@@ -211,7 +212,7 @@ const Dashboard = () => {
 									options={options}
 									hideLabelFromVision={true}
 									value={options.find((item) => item.key === settings.recycle.min_age.unit) || options[0]}
-									onChange={(val) => {setSettings({...settings, recycle: {...settings.recycle, min_age: {...settings.recycle.min_age, unit: val.key}}})}}
+									onChange={(val) => {setSettings({...settings, recycle: {...settings.recycle, min_age: {...settings.recycle.min_age, unit: val.selectedItem.key}}})}}
 								/>
 							</div>
 							<div className="help-text">{__( '0 for no limit.', TEXTDOMAIN )}</div>
@@ -303,6 +304,7 @@ const Dashboard = () => {
 			>
 				{ __( 'Save Settings', TEXTDOMAIN ) }
 			</Button>
+			<LogViewer />
 		</div>
      );
 }

@@ -25,8 +25,10 @@ define('POSTFLOW_SETTING_VERSION', '1.0.0');
 final class PostFlow_Manager {
 
     private static $instance;
+	private static $DB_NAME = 'pfs_log';
     private $config;
     private $scheduler_engine;
+
 
     public static function get_instance() {
         if (null === self::$instance) {
@@ -40,15 +42,22 @@ final class PostFlow_Manager {
         register_deactivation_hook(POSTFLOW_PLUGIN_FILE, [$this, 'deactivate']);
 
         $this->register_rest_settings();
+
         $this->load_config();
-        $this->initialize_scheduler();
+        $this->scheduler_engine = new PostFlowSchedule($this->config);
 
         add_action('admin_menu', [$this, 'init_menu']);
         add_action('admin_enqueue_scripts', [$this, 'admin_enqueue_scripts']);
         add_action('update_option_' . POSTFLOW_OPTION_NAME, [$this, 'reload_scheduler'], 10, 2);
+		add_action('rest_api_init', [$this, 'register_log_endpoint']);
 
 		add_filter('plugin_action_links_' . plugin_basename(POSTFLOW_PLUGIN_FILE), [$this, 'plugin_action_links']);
     }
+
+	private function load_config(): void {
+		$saved_config = get_option(POSTFLOW_OPTION_NAME, []);
+		$this->config = wp_parse_args($saved_config, $this->get_default_settings());
+	}
 
     public function activate(): void {
         $this->db_install();
@@ -62,24 +71,17 @@ final class PostFlow_Manager {
         // 清理设置和数据库表
         delete_option(POSTFLOW_OPTION_NAME);
         global $wpdb;
-        $table_name = $wpdb->prefix . 'pfs_log';
+        $table_name = $wpdb->prefix . self::$DB_NAME;
         $wpdb->query("DROP TABLE IF EXISTS $table_name");
 
-        wp_clear_scheduled_hook(PostFlowSchedule::CRON_HOOK);
+        wp_clear_scheduled_hook(PostFlowSchedule::$CRON_HOOK);
+		delete_option(PostFlowSchedule::$DAILY_COUNTER_OPTION);
+		$this->scheduler_engine->unregister_runtime_hooks();
     }
 
-    private function reload_scheduler(): void {
-        $this->load_config();
-        $this->initialize_scheduler(true);
-    }
-
-    private function load_config(): void {
-        $saved_config = get_option(POSTFLOW_OPTION_NAME, []);
-        $this->config = wp_parse_args($saved_config, $this->get_default_settings());
-    }
-
-    private function initialize_scheduler(bool $reload=false): void {
-        $this->scheduler_engine = new PostFlowSchedule($this->config, $reload);
+    private function reload_scheduler($oldConfig,$newConfig): void {
+        $this->config = wp_parse_args($newConfig, $this->get_default_settings());
+        $this->scheduler_engine->update_config($newConfig);
     }
 
     public function init_menu(): void {
@@ -244,7 +246,7 @@ final class PostFlow_Manager {
 				'publish_count' => array(
 					'type' => 'integer',
 				),
-				'max_count' => array(
+				'daily_limit' => array(
 					'type' => 'integer',
 				),
 				'random_mode'=>array(
@@ -341,24 +343,30 @@ final class PostFlow_Manager {
     }
 
     private function db_install(): void {
-        global $wpdb;
-        $table_name = $wpdb->prefix . 'pfs_log';
-        require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
-        $charset_collate = $wpdb->get_charset_collate();
-        $sql = "CREATE TABLE $table_name (...) $charset_collate;";
-        dbDelta($sql);
-    }
+		global $wpdb;
+		$table_name = $wpdb->prefix . self::$DB_NAME;
+		require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
+		$charset_collate = $wpdb->get_charset_collate();
+		$sql = "CREATE TABLE $table_name (
+			id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+			log_time DATETIME NOT NULL,
+			msg TEXT,
+			level TINYINT(4) NOT NULL DEFAULT 0,
+			PRIMARY KEY (id)
+		) $charset_collate;";
+		dbDelta($sql);
+	}
 
     private function get_default_settings(): array {
         return array(
 			'version' => POSTFLOW_SETTING_VERSION,
 			'enable' => false,
 			'trigger' => array(
-				'value' => 1,
-				'unit' => 'hours',
+				'value' => 60,
+				'unit' => 'seconds',
 			),
 			'publish_count' => 1,
-			'max_count' => 24,
+			'daily_limit' => 0,
 			'random_mode' => false,
 			'restart_on_manual' => true,
 			'debug_mode' => false,
@@ -377,6 +385,30 @@ final class PostFlow_Manager {
 			'publish_author' => array(),
 			'schedule'=>array()
 		);
+    }
+
+	public function register_log_endpoint(): void {
+        register_rest_route('postflow/v1', '/log', [
+            'methods' => 'GET',
+            'callback' => [$this, 'get_logs_callback'],
+            'permission_callback' => function () {
+                return current_user_can('manage_options');
+            }
+        ]);
+    }
+	public function get_logs_callback(WP_REST_Request $request) {
+        global $wpdb;
+        $table_name = $wpdb->prefix . self::$DB_NAME;
+        $limit = $request->get_param('limit') ? (int) $request->get_param('limit') : 100;
+
+        $results = $wpdb->get_results(
+            $wpdb->prepare(
+                "SELECT * FROM $table_name ORDER BY id DESC LIMIT %d",
+                $limit
+            )
+        );
+
+        return new WP_REST_Response($results, 200);
     }
 }
 

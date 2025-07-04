@@ -1,19 +1,19 @@
 <?php
 class PostFlowSchedule {
 
-    private const DAILY_COUNTER_OPTION = 'pfs_daily_counter';
+    public static $DAILY_COUNTER_OPTION = 'pfs_daily_counter';
 
     /**
      * The custom cron hook name.
      * @var string
      */
-    public const CRON_HOOK = 'pfs_auto_post_hook';
+    public static $CRON_HOOK = 'pfs_auto_post_hook';
 
     /**
      * The custom cron schedule name.
      * @var string
      */
-    private const CRON_SCHEDULE = 'pfs_schedule';
+    private static  $CRON_SCHEDULE = 'pfs_schedule';
 
     /**
      * The plugin configuration array.
@@ -25,14 +25,14 @@ class PostFlowSchedule {
      * The transient key for the job lock.
      * @var string
      */
-    private const JOB_LOCK_KEY = 'pfs_job_lock';
+    private static $JOB_LOCK_KEY = 'pfs_job_lock';
 
 	/**
      * The duration in seconds for the job lock to prevent race conditions.
      * This should be longer than the maximum expected job execution time.
      * @var int
      */
-    private const JOB_LOCK_DURATION = 5 * MINUTE_IN_SECONDS; // 5 minutes
+    private static $JOB_LOCK_DURATION = 5 * MINUTE_IN_SECONDS; // 5 minutes
 
     /**
      * A flag to prevent recursive hook execution within a single request.
@@ -42,22 +42,45 @@ class PostFlowSchedule {
     private static bool $is_self_update = false;
 
 
-	public function __construct(array $config,bool $is_reload = false) {
+	public function __construct(array $config) {
         $this->config = $config;
         if ($this->config['enable']) {
-			$this->manage_cron_schedule();
-           	if (!$is_reload) {
-            	$this->register_runtime_hooks();
-        	}
+            $this->register_runtime_hooks();
         }
     }
+
+	public function update_config(array $new_config): void {
+		$this->write_log("Config updated", 'info');
+
+		$old_config = $this->config;
+		$this->config = $new_config;
+		if($old_config['enable']!== $new_config['enable']) {
+			if($new_config['enable']) {
+				$this->register_runtime_hooks();
+				$this->schedule_event(true);
+			} else {
+				$this->unregister_runtime_hooks();
+				wp_clear_scheduled_hook(self::$CRON_HOOK);
+			}
+		}
+
+		if ($new_config['enable']){
+			if(
+				$old_config['trigger']['value'] !== $new_config['trigger']['value'] ||
+				$old_config['trigger']['unit'] !== $new_config['trigger']['unit']
+			) {
+				$this->schedule_event(true);
+			}
+		}
+
+	}
 
 	/**
      * Registers the core hooks needed for the plugin to run.
      */
-    private function register_runtime_hooks(): void {
+    public function register_runtime_hooks(): void {
         // Core scheduling hooks
-        add_action(self::CRON_HOOK, [$this, 'auto_post']);
+        add_action(self::$CRON_HOOK, [$this, 'auto_post']);
         add_filter('cron_schedules', [$this, 'set_next_schedule'], 99);
 
         // Reliability hooks
@@ -69,16 +92,14 @@ class PostFlowSchedule {
         }
     }
 
-    /**
-     * Customize cron recurring schedule based on plugin settings.
-	 * This function is called during plugin initialization.
-     */
-    private function manage_cron_schedule(): void {
-        if (!wp_next_scheduled(self::CRON_HOOK)) {
-			$interval = self::time_to_seconds($this->config['trigger']['value'], $this->config['trigger']['unit']);
-            wp_schedule_event(time() + $interval, self::CRON_SCHEDULE, self::CRON_HOOK);
-        }
-    }
+	public function unregister_runtime_hooks(): void {
+		remove_action(self::$CRON_HOOK, [$this, 'auto_post']);
+		remove_filter('cron_schedules', [$this, 'set_next_schedule'], 99);
+		remove_action('wp_head', [$this, 'heartbeat']);
+		if (!empty($this->config['restart_on_manual'])) {
+			remove_action('publish_post', [$this, 'check_for_restart'], 10);
+		}
+	}
 
     /*
      * Schedules the main cron event.
@@ -91,19 +112,19 @@ class PostFlowSchedule {
             return null;
         }
 
-        wp_clear_scheduled_hook(self::CRON_HOOK);
+        wp_clear_scheduled_hook(self::$CRON_HOOK);
 
         $delay_seconds = $restart ? $this->time_to_seconds($this->config['trigger']['value'], $this->config['trigger']['unit']) : 0;
         $timestamp = time() + $delay_seconds;
 
         $schedules = wp_get_schedules();
 
-        if (!isset($schedules[self::CRON_SCHEDULE])) {
-            $message = __("Could not find schedule entry. Another plugin might be interfering.", 'post-flow-scheduler');
-        } elseif (wp_schedule_event($timestamp, self::CRON_SCHEDULE, self::CRON_HOOK) !== false) {
-            $message = $restart ? null : __("Post Flow Scheduler Enabled!", 'post-flow-scheduler');
+        if (!isset($schedules[self::$CRON_SCHEDULE])) {
+            $message = __("Could not find schedule entry. Another plugin might be interfering.", 'post-flow');
+        } elseif (wp_schedule_event($timestamp, self::$CRON_SCHEDULE, self::$CRON_HOOK) !== false) {
+            $message = $restart ? null : __("Post Flow Scheduler Enabled!", 'post-flow');
         } else {
-            $message = __("wp_schedule_event() failed. Another plugin might be interfering.", 'post-flow-scheduler');
+            $message = __("wp_schedule_event() failed. Another plugin might be interfering.", 'post-flow');
         }
 
         if ($message) {
@@ -111,9 +132,9 @@ class PostFlowSchedule {
         }
 
         if ($this->config['debug_mode']) {
-            $scheduled_time = wp_next_scheduled(self::CRON_HOOK);
+            $scheduled_time = wp_next_scheduled(self::$CRON_HOOK);
             $formatted_time = date("Y-m-d H:i:s", $scheduled_time + (get_option('gmt_offset') * HOUR_IN_SECONDS));
-            $this->write_log(sprintf(__("DEBUG: Next run scheduled for %s.", 'post-flow-scheduler'), $formatted_time));
+            $this->write_log(sprintf(__("DEBUG: Next run scheduled for %s.", 'post-flow'), $formatted_time));
         }
 
         return $message;
@@ -123,14 +144,14 @@ class PostFlowSchedule {
      * Main worker function triggered by the cron hook.
      */
     public function auto_post(): void {
-        if (get_transient(self::JOB_LOCK_KEY)) {
+        if (get_transient(self::$JOB_LOCK_KEY)) {
             // 如果锁已存在，说明有另一个任务正在运行，立即退出。
             if ($this->config['debug_mode']) {
                 $this->write_log('DEBUG: Job lock is active. Another process is likely running. Aborting.');
             }
             return;
         }
-        set_transient(self::JOB_LOCK_KEY, time(), self::JOB_LOCK_DURATION);
+        set_transient(self::$JOB_LOCK_KEY, time(), self::$JOB_LOCK_DURATION);
 
 		try{
 			if (!$this->config['enable']) return;
@@ -138,11 +159,11 @@ class PostFlowSchedule {
 			if (!$this->time_check()) return;
 
 			if ($this->config['debug_mode']) {
-				$this->write_log(__("DEBUG: Cron hook triggered, looking for eligible posts...", 'post-flow-scheduler'));
+				$this->write_log(__("DEBUG: Cron hook triggered, looking for eligible posts...", 'post-flow'));
 			}
 
 			// Check daily limit
-			$daily_counter = get_option(self::DAILY_COUNTER_OPTION, ['day' => 0, 'count' => 0]);
+			$daily_counter = get_option(self::$DAILY_COUNTER_OPTION, ['day' => 0, 'count' => 0]);
 			$today = (int) current_time('z'); // Day of the year
 
 			if ($daily_counter['day'] !== $today) {
@@ -151,7 +172,7 @@ class PostFlowSchedule {
 
 			if ($this->config['daily_limit'] > 0 && $daily_counter['count'] >= $this->config['daily_limit']) {
 				if ($this->config['debug_mode']) {
-					$this->write_log(sprintf(__("DEBUG: Daily limit of %d reached.", 'post-flow-scheduler'), $this->config['daily_limit']));
+					$this->write_log(sprintf(__("DEBUG: Daily limit of %d reached.", 'post-flow'), $this->config['daily_limit']));
 				}
 				return;
 			}
@@ -175,7 +196,7 @@ class PostFlowSchedule {
 			// If no eligible posts, try to recycle
 			if (!$results->have_posts() && $this->config['recycle']['enable']) {
 				if ($this->config['debug_mode']) {
-					$this->write_log(__('DEBUG: No eligible posts found, entering Recycle Mode.', 'post-flow-scheduler'));
+					$this->write_log(__('DEBUG: No eligible posts found, entering Recycle Mode.', 'post-flow'));
 				}
 				$results = $this->get_recyclable_posts();
 			}
@@ -201,10 +222,10 @@ class PostFlowSchedule {
 							wp_update_post(['ID' => $post_id, 'post_status' => 'draft']);
 						}
 						$update_data = apply_filters('pfs_recycle_post', $update_data);
-						$log_message = sprintf(__("POST RECYCLED: '%s' (ID: %d)", 'post-flow-scheduler'), $post_title, $post_id);
+						$log_message = sprintf(__("POST RECYCLED: '%s' (ID: %d)", 'post-flow'), $post_title, $post_id);
 					} else {
 						$update_data = apply_filters('pfs_publish_post', $update_data);
-						$log_message = sprintf(__("POST PUBLISHED: '%s' (ID: %d) from status '%s'", 'post-flow-scheduler'), $post_title, $post_id, $current_status);
+						$log_message = sprintf(__("POST PUBLISHED: '%s' (ID: %d) from status '%s'", 'post-flow'), $post_title, $post_id, $current_status);
 					}
 
 					self::$is_self_update = true;
@@ -214,7 +235,7 @@ class PostFlowSchedule {
 					self::$is_self_update = false;
 
 					if (is_wp_error($return)) {
-						$this->write_log(sprintf(__("ERROR: Failed to update post %d. Reason: %s", 'post-flow-scheduler'), $post_id, $return->get_error_message()), 'error');
+						$this->write_log(sprintf(__("ERROR: Failed to update post %d. Reason: %s", 'post-flow'), $post_id, $return->get_error_message()), 'error');
 					} else {
 						$this->write_log($log_message);
 						$published_count++;
@@ -228,14 +249,19 @@ class PostFlowSchedule {
 				wp_reset_postdata();
 
 				// Update daily counter
-				update_option(self::DAILY_COUNTER_OPTION, $daily_counter);
+				update_option(self::$DAILY_COUNTER_OPTION, $daily_counter);
 
 			} else {
-				$this->write_log(__("APS check - Unable to find any eligible posts to publish or recycle.", 'post-flow-scheduler'));
+				$this->write_log(__("Unable to find any eligible posts to publish or recycle.", 'post-flow'));
 			}
 		} finally {
-            delete_transient(self::JOB_LOCK_KEY);
+            delete_transient(self::$JOB_LOCK_KEY);
         }
+		if($this->config['debug_mode']) {
+			$scheduledTime = wp_next_scheduled(self::$CRON_HOOK);
+			$formatTime = date("Y-m-d H:i:s", $scheduledTime + (get_option( 'gmt_offset' ) * HOUR_IN_SECONDS )) . " " . get_option('timezone_string');
+			$this->write_log(sprintf(__("DEBUG: Next run scheduled for %s.", 'post-flow'), $formatTime));
+		}
     }
 
     /**
@@ -275,10 +301,6 @@ class PostFlowSchedule {
 
         $args = apply_filters('pfs_recycle_query', $args);
 
-        if ($this->config['debug_mode']) {
-            $this->write_log(sprintf(__("DEBUG: Recycle posts WP_Query %s", 'post-flow-scheduler'), print_r($args, true)));
-        }
-
         return new WP_Query($args);
     }
 
@@ -286,7 +308,7 @@ class PostFlowSchedule {
      * Reliability check: Ensures the cron event is not lost.
      */
     public function heartbeat(): void {
-        if ($this->config['enable'] && !wp_next_scheduled(self::CRON_HOOK)) {
+        if ($this->config['enable'] && !wp_next_scheduled(self::$CRON_HOOK)) {
             $this->write_log("Notice! Cron hook was missing. Resetting...", 'critical');
             $this->schedule_event();
         }
@@ -301,13 +323,13 @@ class PostFlowSchedule {
         if (!is_array($crons)) return true;
 
         foreach ($crons as $timestamp => $cron) {
-            if (isset($cron[self::CRON_HOOK])) {
+            if (isset($cron[self::$CRON_HOOK])) {
                 $event_count++;
             }
         }
 
         if ($event_count > 1) {
-            wp_clear_scheduled_hook(self::CRON_HOOK);
+            wp_clear_scheduled_hook(self::$CRON_HOOK);
             $this->schedule_event(); // Reschedule a single, clean event
             $this->write_log("CRON: Found {$event_count} duplicate events. Cleared and reset.", 'error');
             return false; // Stop this execution
@@ -320,9 +342,9 @@ class PostFlowSchedule {
      */
     public function set_next_schedule(array $schedules): array {
         if ($this->config['enable']) {
-            $schedules[self::CRON_SCHEDULE] = [
+            $schedules[self::$CRON_SCHEDULE] = [
                 'interval' => $this->time_to_seconds($this->config['trigger']['value'], $this->config['trigger']['unit']),
-                'display'  => __('Post Flow Scheduler Interval', 'post-flow-scheduler')
+                'display'  => __('Post Flow Scheduler Interval', 'post-flow')
             ];
         }
         return $schedules;
@@ -351,13 +373,11 @@ class PostFlowSchedule {
 
         $this->schedule_event(true);
         if ($this->config['debug_mode']) {
-            $this->write_log(sprintf(__("DEBUG: Manual publish of post %d triggered a schedule restart.", 'post-flow-scheduler'), $post_id));
+            $this->write_log(sprintf(__("DEBUG: Manual publish of post %d triggered a schedule restart.", 'post-flow'), $post_id));
         }
     }
 
-    /**
-     * Converts a time value and unit into seconds. Supports ranges like "2-6".
-     */
+
     public static function time_to_seconds($value, string $unit): int {
         $multipliers = ['hours' => HOUR_IN_SECONDS, 'days' => DAY_IN_SECONDS, 'seconds' => 1];
         $multiplier = $multipliers[$unit] ?? HOUR_IN_SECONDS;
@@ -379,7 +399,7 @@ class PostFlowSchedule {
         $level = $levels[$level_str] ?? 2;
 
         $wpdb->insert($table_name, [
-            'date'  => current_time('mysql'),
+            'log_time'  => date('Y-m-d H:i:s'),
             'msg'   => $msg,
             'level' => $level,
         ]);

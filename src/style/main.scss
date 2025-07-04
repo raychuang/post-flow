@@ -50,4 +50,63 @@
 	.schedule-row .delete-icon:hover {
 		color: red;
 	}
+	/* Terminal-like Log Viewer Styles */
+	.postflow-log-viewer-container {
+		margin-top: 20px;
+		border: 1px solid #333;
+	}
+
+	.log-viewer-header {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		background-color: #333;
+		padding: 5px 15px;
+		color: #fff;
+	}
+
+	.log-viewer-header h3 {
+		margin: 0;
+		color: #fff;
+	}
+
+	.postflow-log-viewer {
+		background-color: #000;
+		color: #00ff00; /* Green text */
+		font-family: monospace;
+		padding: 15px;
+		height: 300px;
+		overflow-y: auto;
+		margin: 0;
+		white-space: pre-wrap;
+		word-wrap: break-word;
+	}
+
+	.log-entry {
+		margin-bottom: 5px;
+	}
+
+	.log-date {
+		color: #888;
+		margin-right: 10px;
+	}
+
+	.log-entry.log-error .log-message {
+		color: #ff4136; /* Red */
+	}
+
+	.log-entry.log-critical .log-message {
+		color: #ff851b; /* Orange */
+	}
+	.log-viewer-header .components-button {
+        background: #222 !important;
+        color: #fff !important;
+        border: 1px solid #555 !important;
+    }
+    .log-viewer-header .components-button:hover,
+    .log-viewer-header .components-button:focus {
+        background: #444 !important;
+        color: #00ff00 !important;
+        border-color: #00ff00 !important;
+    }
 }
