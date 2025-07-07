@@ -79,7 +79,7 @@ final class PostFlow_Manager {
 		$this->scheduler_engine->unregister_runtime_hooks();
     }
 
-    private function reload_scheduler($oldConfig,$newConfig): void {
+    public function reload_scheduler($oldConfig,$newConfig): void {
         $this->config = wp_parse_args($newConfig, $this->get_default_settings());
         $this->scheduler_engine->update_config($newConfig);
     }
@@ -133,6 +133,8 @@ final class PostFlow_Manager {
                 'publish_cates' => $this->get_publish_cates(),
                 'publish_status' => $this->get_publish_status(),
                 'publish_authors' => $this->get_authors(),
+				'time_units' => $this->time_units(),
+				'schedule_options' => $this->schedule_options(),
             ]
         );
 
@@ -146,6 +148,67 @@ final class PostFlow_Manager {
             $asset['version']
         );
     }
+
+	private function schedule_options() {
+		return array(
+			'type' => array(
+				'label'=> __('Type', POSTFLOW_TEXTDOMAIN),
+				'options' => array(
+					array(
+						'label' => __('Disallow', POSTFLOW_TEXTDOMAIN),
+						'value' =>false
+					),
+					array(
+						'label' => __('Allow', POSTFLOW_TEXTDOMAIN),
+						'value' => true
+					),
+				),
+			),
+			'weekday' =>array(
+				'label' => __('Weekday', POSTFLOW_TEXTDOMAIN),
+				'options' => array(
+					array('label' => __('All Weekday', POSTFLOW_TEXTDOMAIN), 'value' => 0),
+					array('label' => __('Monday', POSTFLOW_TEXTDOMAIN), 'value' => 1),
+					array('label' => __('Tuesday', POSTFLOW_TEXTDOMAIN), 'value' => 2),
+					array('label' => __('Wednesday', POSTFLOW_TEXTDOMAIN), 'value' => 3),
+					array('label' => __('Thursday', POSTFLOW_TEXTDOMAIN), 'value' => 4),
+					array('label' => __('Friday', POSTFLOW_TEXTDOMAIN), 'value' => 5),
+					array('label' => __('Saturday', POSTFLOW_TEXTDOMAIN), 'value' => 6),
+					array('label' => __('Sunday', POSTFLOW_TEXTDOMAIN), 'value' => 7),
+				),
+			),
+			'timefrom' => array(
+				'label' => __('Time From', POSTFLOW_TEXTDOMAIN),
+				'type' => 'time',
+				'placeholder' => '00:00',
+			),
+			'timeto' => array(
+				'label' => __('Time To', POSTFLOW_TEXTDOMAIN),
+				'type' => 'time',
+				'placeholder' => '23:59',
+			),
+		);
+	}
+	private function time_units() {
+		return array(
+			array(
+				'key' => 'seconds',
+				'name' => __('Seconds', POSTFLOW_TEXTDOMAIN),
+			),
+			array(
+				'key' => 'minutes',
+				'name' => __('Minutes', POSTFLOW_TEXTDOMAIN),
+			),
+			array(
+				'key' => 'hours',
+				'name' => __('Hours', POSTFLOW_TEXTDOMAIN),
+			),
+			array(
+				'key' => 'days',
+				'name' => __('Days', POSTFLOW_TEXTDOMAIN),
+			),
+		);
+	}
 
     private function get_publish_types() {
 		$array=array();

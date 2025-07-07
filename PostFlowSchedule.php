@@ -120,11 +120,11 @@ class PostFlowSchedule {
         $schedules = wp_get_schedules();
 
         if (!isset($schedules[self::$CRON_SCHEDULE])) {
-            $message = __("Could not find schedule entry. Another plugin might be interfering.", 'post-flow');
+            $message = __("Could not find schedule entry. Another plugin might be interfering.", 'POSTFLOW_TEXTDOMAIN');
         } elseif (wp_schedule_event($timestamp, self::$CRON_SCHEDULE, self::$CRON_HOOK) !== false) {
-            $message = $restart ? null : __("Post Flow Scheduler Enabled!", 'post-flow');
+            $message = $restart ? null : __("Post Flow Scheduler Enabled!", POSTFLOW_TEXTDOMAIN);
         } else {
-            $message = __("wp_schedule_event() failed. Another plugin might be interfering.", 'post-flow');
+            $message = __("wp_schedule_event() failed. Another plugin might be interfering.", POSTFLOW_TEXTDOMAIN);
         }
 
         if ($message) {
@@ -134,7 +134,7 @@ class PostFlowSchedule {
         if ($this->config['debug_mode']) {
             $scheduled_time = wp_next_scheduled(self::$CRON_HOOK);
             $formatted_time = date("Y-m-d H:i:s", $scheduled_time + (get_option('gmt_offset') * HOUR_IN_SECONDS));
-            $this->write_log(sprintf(__("DEBUG: Next run scheduled for %s.", 'post-flow'), $formatted_time));
+            $this->write_log(sprintf(__("DEBUG: Next run scheduled for %s.", POSTFLOW_TEXTDOMAIN), $formatted_time));
         }
 
         return $message;
@@ -145,7 +145,6 @@ class PostFlowSchedule {
      */
     public function auto_post(): void {
         if (get_transient(self::$JOB_LOCK_KEY)) {
-            // 如果锁已存在，说明有另一个任务正在运行，立即退出。
             if ($this->config['debug_mode']) {
                 $this->write_log('DEBUG: Job lock is active. Another process is likely running. Aborting.');
             }
@@ -159,7 +158,7 @@ class PostFlowSchedule {
 			if (!$this->time_check()) return;
 
 			if ($this->config['debug_mode']) {
-				$this->write_log(__("DEBUG: Cron hook triggered, looking for eligible posts...", 'post-flow'));
+				$this->write_log(__("DEBUG: Cron hook triggered, looking for eligible posts...", POSTFLOW_TEXTDOMAIN));
 			}
 
 			// Check daily limit
@@ -172,7 +171,7 @@ class PostFlowSchedule {
 
 			if ($this->config['daily_limit'] > 0 && $daily_counter['count'] >= $this->config['daily_limit']) {
 				if ($this->config['debug_mode']) {
-					$this->write_log(sprintf(__("DEBUG: Daily limit of %d reached.", 'post-flow'), $this->config['daily_limit']));
+					$this->write_log(sprintf(__("DEBUG: Daily limit of %d reached.", POSTFLOW_TEXTDOMAIN), $this->config['daily_limit']));
 				}
 				return;
 			}
@@ -186,7 +185,6 @@ class PostFlowSchedule {
 				'author__in'          => $this->config['publish_author'],
 				'orderby'             => $this->config['random_mode'] ? 'rand' : 'date',
 				'order'               => 'ASC',
-				's'                   => $this->config['keyword_search'],
 				'ignore_sticky_posts' => true,
 			];
 
@@ -196,7 +194,7 @@ class PostFlowSchedule {
 			// If no eligible posts, try to recycle
 			if (!$results->have_posts() && $this->config['recycle']['enable']) {
 				if ($this->config['debug_mode']) {
-					$this->write_log(__('DEBUG: No eligible posts found, entering Recycle Mode.', 'post-flow'));
+					$this->write_log(__('DEBUG: No eligible posts found, entering Recycle Mode.', POSTFLOW_TEXTDOMAIN));
 				}
 				$results = $this->get_recyclable_posts();
 			}
@@ -222,10 +220,10 @@ class PostFlowSchedule {
 							wp_update_post(['ID' => $post_id, 'post_status' => 'draft']);
 						}
 						$update_data = apply_filters('pfs_recycle_post', $update_data);
-						$log_message = sprintf(__("POST RECYCLED: '%s' (ID: %d)", 'post-flow'), $post_title, $post_id);
+						$log_message = sprintf(__("POST RECYCLED: '%s' (ID: %d)", POSTFLOW_TEXTDOMAIN), $post_title, $post_id);
 					} else {
 						$update_data = apply_filters('pfs_publish_post', $update_data);
-						$log_message = sprintf(__("POST PUBLISHED: '%s' (ID: %d) from status '%s'", 'post-flow'), $post_title, $post_id, $current_status);
+						$log_message = sprintf(__("POST PUBLISHED: '%s' (ID: %d) from status '%s'", POSTFLOW_TEXTDOMAIN), $post_title, $post_id, $current_status);
 					}
 
 					self::$is_self_update = true;
@@ -235,7 +233,7 @@ class PostFlowSchedule {
 					self::$is_self_update = false;
 
 					if (is_wp_error($return)) {
-						$this->write_log(sprintf(__("ERROR: Failed to update post %d. Reason: %s", 'post-flow'), $post_id, $return->get_error_message()), 'error');
+						$this->write_log(sprintf(__("ERROR: Failed to update post %d. Reason: %s", POSTFLOW_TEXTDOMAIN), $post_id, $return->get_error_message()), 'error');
 					} else {
 						$this->write_log($log_message);
 						$published_count++;
@@ -252,7 +250,7 @@ class PostFlowSchedule {
 				update_option(self::$DAILY_COUNTER_OPTION, $daily_counter);
 
 			} else {
-				$this->write_log(__("Unable to find any eligible posts to publish or recycle.", 'post-flow'));
+				$this->write_log(__("Unable to find any eligible posts to publish or recycle.", POSTFLOW_TEXTDOMAIN));
 			}
 		} finally {
             delete_transient(self::$JOB_LOCK_KEY);
@@ -260,7 +258,7 @@ class PostFlowSchedule {
 		if($this->config['debug_mode']) {
 			$scheduledTime = wp_next_scheduled(self::$CRON_HOOK);
 			$formatTime = date("Y-m-d H:i:s", $scheduledTime + (get_option( 'gmt_offset' ) * HOUR_IN_SECONDS )) . " " . get_option('timezone_string');
-			$this->write_log(sprintf(__("DEBUG: Next run scheduled for %s.", 'post-flow'), $formatTime));
+			$this->write_log(sprintf(__("DEBUG: Next run scheduled for %s.", POSTFLOW_TEXTDOMAIN), $formatTime));
 		}
     }
 
@@ -278,26 +276,31 @@ class PostFlowSchedule {
             'author__in'          => $this->config['publish_author'],
             'orderby'             => $this->config['random_mode'] ? 'rand' : 'date',
             'order'               => 'ASC',
-            's'                   => $this->config['keyword_search'],
             'ignore_sticky_posts' => true,
             'date_query'          => [
                 'relation' => 'AND',
             ],
         ];
 
-        if ($recycle_conf['min_age']['value'] > 0) {
-            $args['date_query'][] = [
-                'before' => $recycle_conf['min_age']['value'] . ' ' . $recycle_conf['min_age']['unit'] . ' ago',
-            ];
-        }
 
-        if ($recycle_conf['history_day']) { // "on this day"
+
+        if ($recycle_conf['history_day']) {
             $today = current_time('timestamp');
             $args['date_query'][] = [
                 'month' => date('n', $today),
                 'day'   => date('j', $today),
-            ];
-        }
+				'before'=>'today'
+			];
+        }else{
+			if ($recycle_conf['min_age']['value'] > 0) {
+				$seconds = self::time_to_seconds($recycle_conf['min_age']['value'], $recycle_conf['min_age']['unit']);
+				$before_time = date('Y-m-d H:i:s', current_time('timestamp') - $seconds);
+				$args['date_query'][] = [
+					'before' => $before_time,
+					'inclusive' => false,
+				];
+			}
+		}
 
         $args = apply_filters('pfs_recycle_query', $args);
 
@@ -344,7 +347,7 @@ class PostFlowSchedule {
         if ($this->config['enable']) {
             $schedules[self::$CRON_SCHEDULE] = [
                 'interval' => $this->time_to_seconds($this->config['trigger']['value'], $this->config['trigger']['unit']),
-                'display'  => __('Post Flow Scheduler Interval', 'post-flow')
+                'display'  => __('Post Flow Scheduler Interval', POSTFLOW_TEXTDOMAIN)
             ];
         }
         return $schedules;
@@ -353,14 +356,56 @@ class PostFlowSchedule {
     /**
      * Checks if the current time is within the allowed schedule.
      */
-    private function time_check(): bool {
-        if (empty($this->config['schedule'])) {
-            return true; // No restrictions
+	private function time_check(): bool {
+        if (empty($this->config['schedule']) || !is_array($this->config['schedule'])) {
+            return true;
         }
-        // This part would implement the logic for the `schedule` array from your config
-        // For now, we'll keep it simple.
-        // Example: check if today is an allowed day and current hour is in range.
-        return true;
+
+        $now = current_time('timestamp');
+        $current_weekday = (int)date('N', $now); // 1 (Mon) - 7 (Sun)
+        $current_time = date('H:i', $now);
+
+        $has_allow = false;
+        $allow_matched = false;
+        $deny_matched = false;
+
+        foreach ($this->config['schedule'] as $row) {
+            if (!isset($row['type'], $row['weekday'], $row['timefrom'], $row['timeto'])) {
+                continue;
+            }
+            $is_allow = (bool)$row['type'];
+            if ($is_allow) {
+                $has_allow = true;
+            }
+
+            // 0 代表全周，1-7为周一到周日
+            $weekday_match = ($row['weekday'] == 0) || ($row['weekday'] == $current_weekday);
+
+            // 时间段判断
+            $from = $row['timefrom'];
+            $to = $row['timeto'];
+
+			$time_match = false;
+            if ($from <= $to) {
+                $time_match = ($current_time >= $from && $current_time <= $to);
+            }
+
+            if ($weekday_match && $time_match) {
+                if ($is_allow) {
+                    $allow_matched = true;
+                } else {
+                    $deny_matched = true;
+                }
+            }
+        }
+
+        if ($has_allow) {
+
+            return $allow_matched && !$deny_matched;
+        } else {
+            // 黑名单模式：只要命中deny就拒绝
+            return !$deny_matched;
+        }
     }
 
     /**
@@ -373,18 +418,14 @@ class PostFlowSchedule {
 
         $this->schedule_event(true);
         if ($this->config['debug_mode']) {
-            $this->write_log(sprintf(__("DEBUG: Manual publish of post %d triggered a schedule restart.", 'post-flow'), $post_id));
+            $this->write_log(sprintf(__("DEBUG: Manual publish of post %d triggered a schedule restart.", POSTFLOW_TEXTDOMAIN), $post_id));
         }
     }
 
 
     public static function time_to_seconds($value, string $unit): int {
-        $multipliers = ['hours' => HOUR_IN_SECONDS, 'days' => DAY_IN_SECONDS, 'seconds' => 1];
+        $multipliers = ['hours' => HOUR_IN_SECONDS,'minutes'=>60, 'days' => DAY_IN_SECONDS, 'seconds' => 1];
         $multiplier = $multipliers[$unit] ?? HOUR_IN_SECONDS;
-
-        if (is_string($value) && preg_match('/(\d+)\s*-\s*(\d+)/', $value, $matches)) {
-            return mt_rand((int)$matches[1] * $multiplier, (int)$matches[2] * $multiplier);
-        }
         return (int)$value * $multiplier;
     }
 
