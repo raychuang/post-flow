@@ -1,0 +1,5 @@
+# .gitattributes
+
+# 排除所有以点 . 开头的隐藏文件和目录
+.* export-ignore
+**/.* export-ignore
