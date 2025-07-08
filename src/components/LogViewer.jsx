@@ -1,4 +1,3 @@
-import { TEXTDOMAIN } from '../utils/utils';
 import { useState,useEffect } from '@wordpress/element';
 import {Button} from '@wordpress/components';
 import apiFetch from '@wordpress/api-fetch';
@@ -32,7 +31,7 @@ const LogViewer = () => {
     };
 
 	const clearLogs = () => {
-        if (!window.confirm(__('Are you sure you want to clear all logs? This action cannot be undone.', TEXTDOMAIN))) {
+        if (!window.confirm(__('Are you sure you want to clear all logs? This action cannot be undone.', 'post-flow'))) {
             return;
         }
         setIsClearing(true);
@@ -58,10 +57,10 @@ const LogViewer = () => {
     return (
         <div className="postflow-log-viewer-container">
             <div className="log-viewer-header">
-                <h3>{__('Activity Log', TEXTDOMAIN)}</h3>
+                <h3>{__('Activity Log', 'post-flow')}</h3>
 				<div className='form-row'>
 					<Button icon="update" onClick={fetchLogs} isBusy={isLoading} disabled={isLoading || isClearing}>
-                    {__('Refresh', TEXTDOMAIN)}
+                    {__('Refresh', 'post-flow')}
 					</Button>
 					<Button
 							icon="trash"
@@ -70,14 +69,14 @@ const LogViewer = () => {
 							isBusy={isClearing}
 							disabled={isLoading || isClearing}
 					>
-						{__('Clear Logs', TEXTDOMAIN)}
+						{__('Clear Logs', 'post-flow')}
 					</Button>
 				</div>
 
             </div>
             <pre className="postflow-log-viewer">
-                {isLoading && <div>{__('Loading logs...', TEXTDOMAIN)}</div>}
-                {!isLoading && logs.length === 0 && <div>{__('No logs found.', TEXTDOMAIN)}</div>}
+                {isLoading && <div>{__('Loading logs...', 'post-flow')}</div>}
+                {!isLoading && logs.length === 0 && <div>{__('No logs found.', 'post-flow')}</div>}
                 {!isLoading && logs.map(log => (
                     <div key={log.id} className={`log-entry ${getLogLevelClass(log.level)}`}>
                         <span className="log-date">[{log.log_time}]</span>

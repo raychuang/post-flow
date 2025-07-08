@@ -82,7 +82,6 @@ final class PostFlow_Manager {
     }
 
 	public function plugin_init(){
-		load_plugin_textdomain('post-flow', false, dirname( plugin_basename( __FILE__ ) ) . '/languages');
 		$this->register_rest_settings();
 	}
 

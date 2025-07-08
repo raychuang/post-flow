@@ -26,7 +26,7 @@ const useSaveSettings = () => {
             },
         }).then(() => {
             createSuccessNotice(
-                __('Settings saved.', TEXTDOMAIN),
+                __('Settings saved.', 'post-flow'),
             );
         });
     };

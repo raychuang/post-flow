@@ -1,148 +1,296 @@
+# Copyright (C) 2025 Tensor Ray
+# This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: post-flow\n"
+"Project-Id-Version: Post Flow 1.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/post-flow\n"
-"POT-Creation-Date: 2025-07-08 09:57+40\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
-"Language: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Generator: Python WP i18n Generator \n"
+"POT-Creation-Date: 2025-07-08T16:56:23+08:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: post-flow\n"
 
-#: post-flow.php:174
-msgid "All Weekday"
-msgstr ""
-
-#: post-flow.php:166
-msgid "Allow"
-msgstr ""
-
-#: PostFlowSchedule.php:123
-msgid "Could not find schedule entry. Another plugin might be interfering."
-msgstr ""
-
-#: PostFlowSchedule.php:161
-msgid "DEBUG: Cron hook triggered, looking for eligible posts..."
-msgstr ""
-
-#: PostFlowSchedule.php:174
-msgid "DEBUG: Daily limit of %d reached."
-msgstr ""
-
-#: PostFlowSchedule.php:421
-msgid "DEBUG: Manual publish of post %d triggered a schedule restart."
-msgstr ""
-
-#: PostFlowSchedule.php:137
-#: PostFlowSchedule.php:261
-msgid "DEBUG: Next run scheduled for %s."
-msgstr ""
-
-#: PostFlowSchedule.php:197
-msgid "DEBUG: No eligible posts found, entering Recycle Mode."
-msgstr ""
-
-#: post-flow.php:212
-msgid "Days"
-msgstr ""
-
-#: post-flow.php:162
-msgid "Disallow"
-msgstr ""
-
-#: PostFlowSchedule.php:236
-msgid "ERROR: Failed to update post %d. Reason: %s"
-msgstr ""
-
-#: post-flow.php:179
-msgid "Friday"
-msgstr ""
-
-#: post-flow.php:208
-msgid "Hours"
-msgstr ""
-
-#: post-flow.php:101
-msgid "Loading…"
-msgstr ""
-
-#: post-flow.php:204
-msgid "Minutes"
-msgstr ""
-
-#: post-flow.php:175
-msgid "Monday"
-msgstr ""
-
-#: PostFlowSchedule.php:226
-msgid "POST PUBLISHED: '%s' (ID: %d) from status '%s'"
-msgstr ""
-
-#: PostFlowSchedule.php:223
-msgid "POST RECYCLED: '%s' (ID: %d)"
-msgstr ""
-
-#: post-flow.php:92
-#: post-flow.php:93
+#. Plugin Name of the plugin
+#: post-flow.php
+#: post-flow.php:95
+#: post-flow.php:96
 msgid "Post Flow"
 msgstr ""
 
-#: PostFlowSchedule.php:125
-msgid "Post Flow Scheduler Enabled!"
+#. Description of the plugin
+#: post-flow.php
+msgid "Post Flow designed to transform your content strategy from static to dynamic. Post Flow intelligently schedules and republishes your posts, ensuring a continuous, vibrant stream of content that keeps your website feeling fresh and engaging for your visitors."
 msgstr ""
 
-#: PostFlowSchedule.php:350
-msgid "Post Flow Scheduler Interval"
+#. Author of the plugin
+#: post-flow.php
+msgid "Tensor Ray"
 msgstr ""
 
-#: post-flow.php:180
-msgid "Saturday"
+#: post-flow.php:104
+msgid "Loading…"
 msgstr ""
 
-#: post-flow.php:200
-msgid "Seconds"
+#: post-flow.php:108
+msgid "Setting"
 msgstr ""
 
-#: post-flow.php:181
-msgid "Sunday"
-msgstr ""
-
-#: post-flow.php:178
-msgid "Thursday"
-msgstr ""
-
-#: post-flow.php:185
-msgid "Time From"
-msgstr ""
-
-#: post-flow.php:190
-msgid "Time To"
-msgstr ""
-
-#: post-flow.php:176
-msgid "Tuesday"
-msgstr ""
-
-#: post-flow.php:159
+#: post-flow.php:162
 msgid "Type"
 msgstr ""
 
-#: PostFlowSchedule.php:253
-msgid "Unable to find any eligible posts to publish or recycle."
+#: post-flow.php:165
+msgid "Disallow"
 msgstr ""
 
-#: post-flow.php:177
-msgid "Wednesday"
+#: post-flow.php:169
+msgid "Allow"
 msgstr ""
 
-#: post-flow.php:172
+#: post-flow.php:175
 msgid "Weekday"
 msgstr ""
 
-#: PostFlowSchedule.php:127
+#: post-flow.php:177
+msgid "All Weekday"
+msgstr ""
+
+#: post-flow.php:178
+msgid "Monday"
+msgstr ""
+
+#: post-flow.php:179
+msgid "Tuesday"
+msgstr ""
+
+#: post-flow.php:180
+msgid "Wednesday"
+msgstr ""
+
+#: post-flow.php:181
+msgid "Thursday"
+msgstr ""
+
+#: post-flow.php:182
+msgid "Friday"
+msgstr ""
+
+#: post-flow.php:183
+msgid "Saturday"
+msgstr ""
+
+#: post-flow.php:184
+msgid "Sunday"
+msgstr ""
+
+#: post-flow.php:188
+msgid "Time From"
+msgstr ""
+
+#: post-flow.php:193
+msgid "Time To"
+msgstr ""
+
+#: post-flow.php:203
+msgid "Seconds"
+msgstr ""
+
+#: post-flow.php:207
+msgid "Minutes"
+msgstr ""
+
+#: post-flow.php:211
+msgid "Hours"
+msgstr ""
+
+#: post-flow.php:215
+msgid "Days"
+msgstr ""
+
+#: post-flow.php:506
+msgid "All logs cleared."
+msgstr ""
+
+#: PostFlowSchedule.php:124
+msgid "Could not find schedule entry. Another plugin might be interfering."
+msgstr ""
+
+#: PostFlowSchedule.php:126
+msgid "Post Flow Scheduler Enabled!"
+msgstr ""
+
+#: PostFlowSchedule.php:128
 msgid "wp_schedule_event() failed. Another plugin might be interfering."
 msgstr ""
 
+#. translators: 1: post title 2: post id
+#: PostFlowSchedule.php:226
+#, php-format
+msgid "POST RECYCLED: '%1$s' (ID: %2$d)"
+msgstr ""
+
+#. translators: 1: post title 2: post id 3: post status
+#: PostFlowSchedule.php:234
+#, php-format
+msgid "POST PUBLISHED: '%1$s' (ID: %2$d) from status '%3$s'"
+msgstr ""
+
+#: PostFlowSchedule.php:361
+msgid "Post Flow Scheduler Interval"
+msgstr ""
+
+#: src/components/Dashboard.jsx:71
+msgid "Enabled"
+msgstr ""
+
+#: src/components/Dashboard.jsx:71
+msgid "Disabled"
+msgstr ""
+
+#: src/components/Dashboard.jsx:78
+msgid "Primary Settings"
+msgstr ""
+
+#: src/components/Dashboard.jsx:81
+msgid "Trigger Interval"
+msgstr ""
+
+#: src/components/Dashboard.jsx:97
+msgid "Set how often the trigger runs"
+msgstr ""
+
+#: src/components/Dashboard.jsx:105
+msgid "Items per Publish"
+msgstr ""
+
+#: src/components/Dashboard.jsx:106
+msgid "Number of items to publish each time"
+msgstr ""
+
+#: src/components/Dashboard.jsx:114
+msgid "Daily Publish Limit"
+msgstr ""
+
+#: src/components/Dashboard.jsx:115
+msgid "Maximum items to publish per day (0 for unlimited)"
+msgstr ""
+
+#: src/components/Dashboard.jsx:126
+msgid "Publish random items; otherwise, the oldest items will be published first"
+msgstr ""
+
+#: src/components/Dashboard.jsx:127
+msgid "Publish Randomly?"
+msgstr ""
+
+#: src/components/Dashboard.jsx:135
+msgid "Restart the schedule if a post is published manually or by another plugin"
+msgstr ""
+
+#: src/components/Dashboard.jsx:136
+msgid "Restart Schedule on Manual Publish?"
+msgstr ""
+
+#: src/components/Dashboard.jsx:145
+msgid "Log more information for debugging"
+msgstr ""
+
+#: src/components/Dashboard.jsx:146
+msgid "Enable Debug Mode?"
+msgstr ""
+
+#: src/components/Dashboard.jsx:155
+msgid "Recycle the oldest published items"
+msgstr ""
+
+#: src/components/Dashboard.jsx:156
+msgid "Enable Recycle Mode?"
+msgstr ""
+
+#: src/components/Dashboard.jsx:165
+msgid "Treat as New"
+msgstr ""
+
+#: src/components/Dashboard.jsx:166
+msgid "If checked, items will be re-saved as \"published\" to trigger hooks; otherwise, only the published date will be updated to now."
+msgstr ""
+
+#: src/components/Dashboard.jsx:172
+msgid "Only recycle items published on this day in previous years"
+msgstr ""
+
+#: src/components/Dashboard.jsx:173
+msgid "Recycle items published on the same date in previous years"
+msgstr ""
+
+#: src/components/Dashboard.jsx:178
+msgid "Minimum Time Gap for Recycling"
+msgstr ""
+
+#: src/components/Dashboard.jsx:194
+msgid "0 for no limit"
+msgstr ""
+
+#: src/components/Dashboard.jsx:199
+msgid "Schedule"
+msgstr ""
+
+#: src/components/Dashboard.jsx:240
+msgid "Target Filters"
+msgstr ""
+
+#: src/components/Dashboard.jsx:246
+msgid "Post Type"
+msgstr ""
+
+#: src/components/Dashboard.jsx:253
+msgid "Post Status"
+msgstr ""
+
+#: src/components/Dashboard.jsx:259
+msgid "Category"
+msgstr ""
+
+#: src/components/Dashboard.jsx:265
+msgid "Author"
+msgstr ""
+
+#: src/components/Dashboard.jsx:273
+msgid "Leave blank for no limit"
+msgstr ""
+
+#: src/components/Dashboard.jsx:281
+msgid "Save"
+msgstr ""
+
+#: src/components/LogViewer.jsx:34
+msgid "Are you sure you want to clear all logs? This action cannot be undone."
+msgstr ""
+
+#: src/components/LogViewer.jsx:60
+msgid "Activity Log"
+msgstr ""
+
+#: src/components/LogViewer.jsx:63
+msgid "Refresh"
+msgstr ""
+
+#: src/components/LogViewer.jsx:72
+msgid "Clear Logs"
+msgstr ""
+
+#: src/components/LogViewer.jsx:78
+msgid "Loading logs..."
+msgstr ""
+
+#: src/components/LogViewer.jsx:79
+msgid "No logs found."
+msgstr ""
+
+#: src/utils/utils.js:29
+msgid "Settings saved."
+msgstr ""

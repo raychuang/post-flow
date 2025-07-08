@@ -1,7 +1,7 @@
 import { useState,useEffect } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import {Button ,Panel, PanelBody, PanelRow,TextControl,CustomSelectControl,CheckboxControl,SelectControl,ToggleControl} from '@wordpress/components';
-import { getSettings,useSaveSettings,TEXTDOMAIN } from '../utils/utils';
+import { getSettings,useSaveSettings} from '../utils/utils';
 import { MultiSelectControl } from '@codeamp/block-components';
 import LogViewer from './LogViewer';
 import Notices from './Notice'
@@ -68,17 +68,17 @@ const Dashboard = () => {
 			<div className="app-header">
 				<h2 className='app-title'>Post Flow</h2>
 				<ToggleControl
-				label={ settings.enable ? __( 'Enabled',TEXTDOMAIN ): __( 'Disabled', TEXTDOMAIN ) }
+				label={ settings.enable ? __( 'Enabled','post-flow' ): __( 'Disabled', 'post-flow' ) }
 				checked={ settings.enable }
 				onChange={toggleEnable}
 				/>
 			</div>
             {settings.enable && <div className="postflow-dashboard">
 			<Panel className='dashboard'>
-				<PanelBody title={ __( 'Primary Settings', TEXTDOMAIN ) }>
+				<PanelBody title={ __( 'Primary Settings', 'post-flow' ) }>
 					<PanelRow>
 						<div>
-							<h4>{__( 'Trigger Interval', TEXTDOMAIN ) }</h4>
+							<h4>{__( 'Trigger Interval', 'post-flow' ) }</h4>
 							<div className="form-row">
 								<TextControl
 									onChange={(number) => {setSettings({...settings, trigger: {...settings.trigger, value: number}})}}
@@ -94,7 +94,7 @@ const Dashboard = () => {
 									value={(settings.trigger && settings.trigger.unit) ? timeUnitOptions.find((item) => item.key ===settings.trigger.unit) : timeUnitOptions[0]}
 								/>
 							</div>
-							<div className="help-text">{__( 'Set how often the trigger runs', TEXTDOMAIN )}</div>
+							<div className="help-text">{__( 'Set how often the trigger runs', 'post-flow' )}</div>
 						</div>
 					</PanelRow>
 					<PanelRow>
@@ -102,8 +102,8 @@ const Dashboard = () => {
 							<TextControl
 								onChange={(text)=>{setSettings({...settings, publish_count: text})}}
 								value={settings.publish_count || 1}
-								label={__( 'Items per Publish', TEXTDOMAIN )}
-								help={__( 'Number of items to publish each time', TEXTDOMAIN )}
+								label={__( 'Items per Publish', 'post-flow' )}
+								help={__( 'Number of items to publish each time', 'post-flow' )}
 								type="number"
 								min={1}
 								__nextHasNoMarginBottom={true}
@@ -111,8 +111,8 @@ const Dashboard = () => {
 							<TextControl
 								onChange={(text)=>{setSettings({...settings, daily_limit: text})}}
 								value={settings.daily_limit || 0}
-								label={__( 'Daily Publish Limit', TEXTDOMAIN )}
-								help={__( 'Maximum items to publish per day (0 for unlimited)', TEXTDOMAIN )}
+								label={__( 'Daily Publish Limit', 'post-flow' )}
+								help={__( 'Maximum items to publish per day (0 for unlimited)', 'post-flow' )}
 								type="number"
 								min={0}
 								__nextHasNoMarginBottom={true}
@@ -123,8 +123,8 @@ const Dashboard = () => {
 						<CheckboxControl
 							__nextHasNoMarginBottom
 							checked={settings.random_mode || false}
-							help={__('Publish random items; otherwise, the oldest items will be published first',TEXTDOMAIN)}
-							label={__('Publish Randomly?',TEXTDOMAIN)}
+							help={__('Publish random items; otherwise, the oldest items will be published first','post-flow')}
+							label={__('Publish Randomly?','post-flow')}
 							onChange={(val) => {setSettings({...settings, random_mode: val})}}
 							/>
 					</PanelRow>
@@ -132,8 +132,8 @@ const Dashboard = () => {
 						<CheckboxControl
 							__nextHasNoMarginBottom
 							checked={settings.restart_on_manual || false}
-							help={__('Restart the schedule if a post is published manually or by another plugin',TEXTDOMAIN)}
-							label={__('Restart Schedule on Manual Publish?',TEXTDOMAIN)}
+							help={__('Restart the schedule if a post is published manually or by another plugin','post-flow')}
+							label={__('Restart Schedule on Manual Publish?','post-flow')}
 							onChange={(val) => {setSettings({...settings, restart_on_manual: val})
 							}}
 							/>
@@ -142,8 +142,8 @@ const Dashboard = () => {
 						<CheckboxControl
 							__nextHasNoMarginBottom
 							checked={settings.debug_mode || false}
-							help={__('Log more information for debugging',TEXTDOMAIN)}
-							label={__('Enable Debug Mode?',TEXTDOMAIN)}
+							help={__('Log more information for debugging','post-flow')}
+							label={__('Enable Debug Mode?','post-flow')}
 							onChange={(val) => {setSettings({...settings, debug_mode: val})}}
 							/>
 					</PanelRow>
@@ -152,8 +152,8 @@ const Dashboard = () => {
 						<CheckboxControl
 							__nextHasNoMarginBottom
 							checked={settings.recycle.enable || false}
-							help={__('Recycle the oldest published items',TEXTDOMAIN)}
-							label={__('Enable Recycle Mode?',TEXTDOMAIN)}
+							help={__('Recycle the oldest published items','post-flow')}
+							label={__('Enable Recycle Mode?','post-flow')}
 							onChange={(val) => {setSettings({...settings, recycle: {...settings.recycle, enable: val}});}}
 							/>
 					</PanelRow>
@@ -162,20 +162,20 @@ const Dashboard = () => {
 							<CheckboxControl
 								__nextHasNoMarginBottom
 								checked={settings.recycle.as_new || false}
-								label={__( 'Treat as New', TEXTDOMAIN )}
-								help={__( 'If checked, items will be re-saved as "published" to trigger hooks; otherwise, only the published date will be updated to now.', TEXTDOMAIN )}
+								label={__( 'Treat as New', 'post-flow' )}
+								help={__( 'If checked, items will be re-saved as "published" to trigger hooks; otherwise, only the published date will be updated to now.', 'post-flow' )}
 								onChange={(val) => {setSettings({...settings, recycle: {...settings.recycle, as_new: val}})}}
 							/>
 							<CheckboxControl
 								__nextHasNoMarginBottom
 								checked={settings.recycle.history_day || false}
-								label={__( 'Only recycle items published on this day in previous years', TEXTDOMAIN )}
-								help={__( 'Recycle items published on the same date in previous years', TEXTDOMAIN )}
+								label={__( 'Only recycle items published on this day in previous years', 'post-flow' )}
+								help={__( 'Recycle items published on the same date in previous years', 'post-flow' )}
 								onChange={(val) => {setSettings({...settings, recycle: {...settings.recycle, history_day: val}})}}
 							/>
 						</div>
 						{!settings.recycle.history_day &&<div>
-							<h4>{__( 'Minimum Time Gap for Recycling', TEXTDOMAIN ) }</h4>
+							<h4>{__( 'Minimum Time Gap for Recycling', 'post-flow' ) }</h4>
 							<div className="form-row">
 								<TextControl
 									value={settings.recycle.min_age.value || 0}
@@ -191,12 +191,12 @@ const Dashboard = () => {
 									onChange={(val) => {setSettings({...settings, recycle: {...settings.recycle, min_age: {...settings.recycle.min_age, unit: val.selectedItem.key}}})}}
 								/>
 							</div>
-							<div className="help-text">{__( '0 for no limit', TEXTDOMAIN )}</div>
+							<div className="help-text">{__( '0 for no limit', 'post-flow' )}</div>
 						</div>}
 					</div>}
 				</PanelBody>
 				<PanelBody
-					title={ __( 'Schedule', TEXTDOMAIN ) }
+					title={ __( 'Schedule', 'post-flow' ) }
 					initialOpen={ false }
 				>
 					<div>
@@ -237,32 +237,32 @@ const Dashboard = () => {
 					</PanelRow>
 				</PanelBody>
 				<PanelBody
-					title={ __( 'Target Filters', TEXTDOMAIN ) }
+					title={ __( 'Target Filters', 'post-flow' ) }
 					initialOpen={ false }
 				>
 					<PanelRow>
 						<div className="form-row">
 							<MultiSelectControl
-								label={__( 'Post Type', TEXTDOMAIN ) }
+								label={__( 'Post Type', 'post-flow' ) }
 								value={ settings.publish_type || [] }
 								options={ window.postflowData.publish_types || [] }
 								onChange={ value => setSettings({ ...settings, publish_type: value }) }
 							/>
 
 							<MultiSelectControl
-								label={__( 'Post Status', TEXTDOMAIN ) }
+								label={__( 'Post Status', 'post-flow' ) }
 								value={ settings.publish_status || [] }
 								options={ window.postflowData.publish_status || [] }
 								onChange={ value => setSettings({ ...settings, publish_status: value }) }
 							/>
 							<MultiSelectControl
-								label={__( 'Category', TEXTDOMAIN ) }
+								label={__( 'Category', 'post-flow' ) }
 								value={ settings.publish_cate || [] }
 								options={ window.postflowData.publish_cates || [] }
 								onChange={ value => setSettings({ ...settings, publish_cate: value }) }
 							/>
 							<MultiSelectControl
-								label={__( 'Author', TEXTDOMAIN ) }
+								label={__( 'Author', 'post-flow' ) }
 								value={ settings.publish_author || [] }
 								options={ window.postflowData.publish_authors || [] }
 								onChange={ value => setSettings({ ...settings, publish_author: value }) }
@@ -270,7 +270,7 @@ const Dashboard = () => {
 						</div>
 
 					</PanelRow>
-					<div className="help-text">{__( 'Leave blank for no limit', TEXTDOMAIN )}</div>
+					<div className="help-text">{__( 'Leave blank for no limit', 'post-flow' )}</div>
 				</PanelBody>
 			</Panel>
 			<Button
@@ -278,7 +278,7 @@ const Dashboard = () => {
 				variant="primary"
 				className="app-save"
 			>
-				{ __( 'Save', TEXTDOMAIN ) }
+				{ __( 'Save', 'post-flow' ) }
 			</Button>
 			<LogViewer />
 		</div>}
