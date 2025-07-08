@@ -1,0 +1,151 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: post-flow\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2025-07-07 15:34+58\n"
+"PO-Revision-Date: 2025-07-07 15:34+58\n"
+"Last-Translator: TensorRay <rayhome1987@gmail.com>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: Python WP i18n Generator\n"
+
+#: post-flow.php:174
+msgid "All Weekday"
+msgstr "整周"
+
+#: post-flow.php:166
+msgid "Allow"
+msgstr "允许"
+
+#: PostFlowSchedule.php:123
+msgid "Could not find schedule entry. Another plugin might be interfering."
+msgstr "无法找到预定条目。可能有其他插件干扰。"
+
+#: PostFlowSchedule.php:161
+msgid "DEBUG: Cron hook triggered, looking for eligible posts..."
+msgstr "DEBUG: Cron 钩子已触发，正在查找符合条件的文章..."
+
+#: PostFlowSchedule.php:174
+msgid "DEBUG: Daily limit of %d reached."
+msgstr "DEBUG: 每日限制 %d 已达到。"
+
+#: PostFlowSchedule.php:421
+msgid "DEBUG: Manual publish of post %d triggered a schedule restart."
+msgstr "DEBUG: 手动发布文章 %d 触发了日程重启。"
+
+#: PostFlowSchedule.php:137
+#: PostFlowSchedule.php:261
+msgid "DEBUG: Next run scheduled for %s."
+msgstr "DEBUG: 下次运行预定在 %s。"
+
+#: PostFlowSchedule.php:197
+msgid "DEBUG: No eligible posts found, entering Recycle Mode."
+msgstr "DEBUG: 未找到符合条件的文章，进入回收模式。"
+
+#: post-flow.php:212
+msgid "Days"
+msgstr "天"
+
+#: post-flow.php:162
+msgid "Disallow"
+msgstr "不允许"
+
+#: PostFlowSchedule.php:236
+msgid "ERROR: Failed to update post %d. Reason: %s"
+msgstr "错误：更新文章 %d 失败。原因：%s"
+
+#: post-flow.php:179
+msgid "Friday"
+msgstr "星期五"
+
+#: post-flow.php:208
+msgid "Hours"
+msgstr "小时"
+
+#: post-flow.php:101
+msgid "Loading…"
+msgstr "加载中…"
+
+#: post-flow.php:204
+msgid "Minutes"
+msgstr "分钟"
+
+#: post-flow.php:175
+msgid "Monday"
+msgstr "星期一"
+
+#: PostFlowSchedule.php:226
+msgid "POST PUBLISHED: '%s' (ID: %d) from status '%s'"
+msgstr "文章已发布：'%s' (ID: %d) 从状态 '%s'"
+
+#: PostFlowSchedule.php:223
+msgid "POST RECYCLED: '%s' (ID: %d)"
+msgstr "文章已回收：'%s' (ID: %d)"
+
+#: post-flow.php:92
+#: post-flow.php:93
+msgid "Post Flow"
+msgstr "文章流动"
+
+#: PostFlowSchedule.php:125
+msgid "Post Flow Scheduler Enabled!"
+msgstr "文章流动调度器已启用！"
+
+#: PostFlowSchedule.php:350
+msgid "Post Flow Scheduler Interval"
+msgstr "文章流动调度器间隔"
+
+#: post-flow.php:180
+msgid "Saturday"
+msgstr "星期六"
+
+#: post-flow.php:200
+msgid "Seconds"
+msgstr "秒"
+
+#: post-flow.php:181
+msgid "Sunday"
+msgstr "星期日"
+
+#: post-flow.php:110
+msgid "Setting"
+msgstr "设置"
+
+#: post-flow.php:178
+msgid "Thursday"
+msgstr "星期四"
+
+#: post-flow.php:185
+msgid "Time From"
+msgstr "起始时间"
+
+#: post-flow.php:190
+msgid "Time To"
+msgstr "结束时间"
+
+#: post-flow.php:176
+msgid "Tuesday"
+msgstr "星期二"
+
+#: post-flow.php:159
+msgid "Type"
+msgstr "类型"
+
+#: PostFlowSchedule.php:253
+msgid "Unable to find any eligible posts to publish or recycle."
+msgstr "无法找到任何符合发布或回收条件的文章。"
+
+#: post-flow.php:177
+msgid "Wednesday"
+msgstr "星期三"
+
+#: post-flow.php:172
+msgid "Weekday"
+msgstr "工作日"
+
+#: PostFlowSchedule.php:127
+msgid "wp_schedule_event() failed. Another plugin might be interfering."
+msgstr "wp_schedule_event() 失败。可能有其他插件干扰。"

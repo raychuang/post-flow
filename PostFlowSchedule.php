@@ -134,7 +134,7 @@ class PostFlowSchedule {
         if ($this->config['debug_mode']) {
             $scheduled_time = wp_next_scheduled(self::$CRON_HOOK);
             $formatted_time = date("Y-m-d H:i:s", $scheduled_time + (get_option('gmt_offset') * HOUR_IN_SECONDS));
-            $this->write_log(sprintf(__("DEBUG: Next run scheduled for %s.", POSTFLOW_TEXTDOMAIN), $formatted_time));
+            $this->write_log(sprintf("DEBUG: Next run scheduled for %s.", $formatted_time));
         }
 
         return $message;
@@ -158,7 +158,7 @@ class PostFlowSchedule {
 			if (!$this->time_check()) return;
 
 			if ($this->config['debug_mode']) {
-				$this->write_log(__("DEBUG: Cron hook triggered, looking for eligible posts...", POSTFLOW_TEXTDOMAIN));
+				$this->write_log("DEBUG: Cron hook triggered, looking for eligible posts...");
 			}
 
 			// Check daily limit
@@ -171,7 +171,7 @@ class PostFlowSchedule {
 
 			if ($this->config['daily_limit'] > 0 && $daily_counter['count'] >= $this->config['daily_limit']) {
 				if ($this->config['debug_mode']) {
-					$this->write_log(sprintf(__("DEBUG: Daily limit of %d reached.", POSTFLOW_TEXTDOMAIN), $this->config['daily_limit']));
+					$this->write_log(sprintf("DEBUG: Daily limit of %d reached.", $this->config['daily_limit']));
 				}
 				return;
 			}
@@ -194,7 +194,7 @@ class PostFlowSchedule {
 			// If no eligible posts, try to recycle
 			if (!$results->have_posts() && $this->config['recycle']['enable']) {
 				if ($this->config['debug_mode']) {
-					$this->write_log(__('DEBUG: No eligible posts found, entering Recycle Mode.', POSTFLOW_TEXTDOMAIN));
+					$this->write_log('DEBUG: No eligible posts found, entering Recycle Mode.');
 				}
 				$results = $this->get_recyclable_posts();
 			}
@@ -233,7 +233,7 @@ class PostFlowSchedule {
 					self::$is_self_update = false;
 
 					if (is_wp_error($return)) {
-						$this->write_log(sprintf(__("ERROR: Failed to update post %d. Reason: %s", POSTFLOW_TEXTDOMAIN), $post_id, $return->get_error_message()), 'error');
+						$this->write_log(sprintf("ERROR: Failed to update post %d. Reason: %s", $post_id, $return->get_error_message()), 'error');
 					} else {
 						$this->write_log($log_message);
 						$published_count++;
@@ -250,7 +250,7 @@ class PostFlowSchedule {
 				update_option(self::$DAILY_COUNTER_OPTION, $daily_counter);
 
 			} else {
-				$this->write_log(__("Unable to find any eligible posts to publish or recycle.", POSTFLOW_TEXTDOMAIN));
+				$this->write_log("Unable to find any eligible posts to publish or recycle.");
 			}
 		} finally {
             delete_transient(self::$JOB_LOCK_KEY);
@@ -258,7 +258,7 @@ class PostFlowSchedule {
 		if($this->config['debug_mode']) {
 			$scheduledTime = wp_next_scheduled(self::$CRON_HOOK);
 			$formatTime = date("Y-m-d H:i:s", $scheduledTime + (get_option( 'gmt_offset' ) * HOUR_IN_SECONDS )) . " " . get_option('timezone_string');
-			$this->write_log(sprintf(__("DEBUG: Next run scheduled for %s.", POSTFLOW_TEXTDOMAIN), $formatTime));
+			$this->write_log(sprintf("DEBUG: Next run scheduled for %s.", $formatTime));
 		}
     }
 
@@ -418,7 +418,7 @@ class PostFlowSchedule {
 
         $this->schedule_event(true);
         if ($this->config['debug_mode']) {
-            $this->write_log(sprintf(__("DEBUG: Manual publish of post %d triggered a schedule restart.", POSTFLOW_TEXTDOMAIN), $post_id));
+            $this->write_log(sprintf("DEBUG: Manual publish of post %d triggered a schedule restart.", $post_id));
         }
     }
 

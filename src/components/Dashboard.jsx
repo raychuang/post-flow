@@ -107,7 +107,7 @@ const Dashboard = () => {
 							__nextHasNoMarginBottom
 							checked={settings.random_mode || false}
 							help={__('Publish random items; otherwise, the oldest items will be published first',TEXTDOMAIN)}
-							label="Publish Randomly?"
+							label={__('Publish Randomly?',TEXTDOMAIN)}
 							onChange={(val) => {setSettings({...settings, random_mode: val})}}
 							/>
 					</PanelRow>
@@ -116,7 +116,7 @@ const Dashboard = () => {
 							__nextHasNoMarginBottom
 							checked={settings.restart_on_manual || false}
 							help={__('Restart the schedule if a post is published manually or by another plugin',TEXTDOMAIN)}
-							label="Restart Schedule on Manual Publish?"
+							label={__('Restart Schedule on Manual Publish?',TEXTDOMAIN)}
 							onChange={(val) => {setSettings({...settings, restart_on_manual: val})
 							}}
 							/>
@@ -126,7 +126,7 @@ const Dashboard = () => {
 							__nextHasNoMarginBottom
 							checked={settings.debug_mode || false}
 							help={__('Log more information for debugging',TEXTDOMAIN)}
-							label="Enable Debug Mode?"
+							label={__('Enable Debug Mode?',TEXTDOMAIN)}
 							onChange={(val) => {setSettings({...settings, debug_mode: val})}}
 							/>
 					</PanelRow>
@@ -136,7 +136,7 @@ const Dashboard = () => {
 							__nextHasNoMarginBottom
 							checked={settings.recycle.enable || false}
 							help={__('Recycle the oldest published items',TEXTDOMAIN)}
-							label="Enable Recycle Mode?"
+							label={__('Enable Recycle Mode?',TEXTDOMAIN)}
 							onChange={(val) => {setSettings({...settings, recycle: {...settings.recycle, enable: val}});}}
 							/>
 					</PanelRow>

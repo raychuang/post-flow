@@ -1,23 +1,21 @@
 <?php
 /**
  * Plugin Name:       Post Flow
- * Description:       publish posts in a flow.
+ * Description:       Post Flow designed to transform your content strategy from static to dynamic. Post Flow intelligently schedules and republishes your posts, ensuring a continuous, vibrant stream of content that keeps your website feeling fresh and engaging for your visitors.
  * Requires at least: 5.8
  * Requires PHP:      7.4
- * Version:           0.1.0
+ * Version:           1.0.0
  * Author:            Tensor Ray
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain:       postflow
+ * Text Domain:       post-flow
  */
 
 defined('ABSPATH') or die('No direct script access allowed!');
 
-// 1. 包含核心引擎类文件
 require_once plugin_dir_path(__FILE__) . 'PostFlowSchedule.php';
 
-// 2. 定义常量
-define('POSTFLOW_TEXTDOMAIN', 'postflow');
+define('POSTFLOW_TEXTDOMAIN', 'post-flow');
 define('POSTFLOW_OPTION_NAME', 'post_flow_settings');
 define('POSTFLOW_PLUGIN_FILE', __FILE__);
 define('POSTFLOW_SETTING_VERSION', '1.0.0');
@@ -46,10 +44,12 @@ final class PostFlow_Manager {
         $this->load_config();
         $this->scheduler_engine = new PostFlowSchedule($this->config);
 
+		add_action('init', [$this,'plugin_init']);
         add_action('admin_menu', [$this, 'init_menu']);
         add_action('admin_enqueue_scripts', [$this, 'admin_enqueue_scripts']);
         add_action('update_option_' . POSTFLOW_OPTION_NAME, [$this, 'reload_scheduler'], 10, 2);
 		add_action('rest_api_init', [$this, 'register_log_endpoint']);
+		add_action('postflow_log_cleanup', [$this, 'cleanup_logs']);
 
 		add_filter('plugin_action_links_' . plugin_basename(POSTFLOW_PLUGIN_FILE), [$this, 'plugin_action_links']);
     }
@@ -65,6 +65,9 @@ final class PostFlow_Manager {
         if (false === get_option(POSTFLOW_OPTION_NAME)) {
             add_option(POSTFLOW_OPTION_NAME, $this->get_default_settings());
         }
+		if (!wp_next_scheduled('postflow_log_cleanup')) {
+            wp_schedule_event(time(), 'hourly', 'postflow_log_cleanup');
+        }
     }
 
     public function deactivate(): void {
@@ -75,9 +78,14 @@ final class PostFlow_Manager {
         $wpdb->query("DROP TABLE IF EXISTS $table_name");
 
         wp_clear_scheduled_hook(PostFlowSchedule::$CRON_HOOK);
+		wp_clear_scheduled_hook('postflow_log_cleanup');
 		delete_option(PostFlowSchedule::$DAILY_COUNTER_OPTION);
 		$this->scheduler_engine->unregister_runtime_hooks();
     }
+
+	public function plugin_init(){
+		load_plugin_textdomain(POSTFLOW_TEXTDOMAIN, false, dirname( plugin_basename( __FILE__ ) ) . '/languages');
+	}
 
     public function reload_scheduler($oldConfig,$newConfig): void {
         $this->config = wp_parse_args($newConfig, $this->get_default_settings());
@@ -99,7 +107,7 @@ final class PostFlow_Manager {
     }
 
     public function plugin_action_links($links): array {
-        $settings_link = '<a href="' . admin_url('options-general.php?page=postflow') . '">Settings</a>';
+        $settings_link = '<a href="' . admin_url('options-general.php?page=postflow') . '">'.esc_html__("Setting",POSTFLOW_TEXTDOMAIN).'</a>';
         array_unshift($links, $settings_link);
         return $links;
     }
@@ -122,6 +130,7 @@ final class PostFlow_Manager {
             $asset['version'],
             true
         );
+		wp_set_script_translations('postflow-script',POSTFLOW_TEXTDOMAIN,plugin_dir_path( __FILE__ ) . 'languages');
 
         wp_localize_script(
             'postflow-script',
@@ -450,10 +459,28 @@ final class PostFlow_Manager {
 		);
     }
 
+	public function cleanup_logs(): void {
+        global $wpdb;
+        $table_name = $wpdb->prefix . self::$DB_NAME;
+        $log_count = (int) $wpdb->get_var("SELECT COUNT(id) FROM {$table_name}");
+
+        if ($log_count >= 100) {
+            $wpdb->query("DELETE FROM {$table_name} ORDER BY id ASC LIMIT 500");
+        }
+    }
+
 	public function register_log_endpoint(): void {
         register_rest_route('postflow/v1', '/log', [
             'methods' => 'GET',
             'callback' => [$this, 'get_logs_callback'],
+            'permission_callback' => function () {
+                return current_user_can('manage_options');
+            }
+        ]);
+
+		register_rest_route('postflow/v1', '/log', [
+            'methods' => 'DELETE',
+            'callback' => [$this, 'clear_logs_callback'],
             'permission_callback' => function () {
                 return current_user_can('manage_options');
             }
@@ -473,6 +500,14 @@ final class PostFlow_Manager {
 
         return new WP_REST_Response($results, 200);
     }
+
+	public function clear_logs_callback(WP_REST_Request $request) {
+        global $wpdb;
+        $table_name = $wpdb->prefix . self::$DB_NAME;
+        $wpdb->query("TRUNCATE TABLE $table_name");
+        return new WP_REST_Response(['message' => __('All logs cleared.', POSTFLOW_TEXTDOMAIN)], 200);
+    }
+
 }
 
 PostFlow_Manager::get_instance();

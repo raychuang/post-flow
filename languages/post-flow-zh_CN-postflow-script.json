@@ -1,0 +1,122 @@
+{
+  "translation-revision-date": "2025-07-08 10:04:05+",
+  "generator": "Python WP i18n Generator",
+  "domain": "post-flow",
+  "locale_data": {
+    "messages": {
+      "": {
+        "domain": "post-flow",
+        "plural-forms": "nplurals=2; plural=n != 1;",
+       	"lang": "zh_CN"
+      },
+      "0 for no limit": [
+        "0表示不限制"
+      ],
+      "Activity Log": [
+        "活动日志"
+      ],
+      "Author": [
+        "作者"
+      ],
+      "Category": [
+        "分类"
+      ],
+      "Daily Publish Limit": [
+        "每日发布限制"
+      ],
+      "Disabled": [
+        "已禁用"
+      ],
+      "Enabled": [
+        "已启用"
+      ],
+      "If checked, items will be re-saved as \"published\" to trigger hooks; otherwise, only the published date will be updated to now.": [
+        "如果勾选，项目将被重新保存为“已发布”，以触发钩子；否则，仅发布日期将更新为当前时间。"
+      ],
+      "Items per Publish": [
+        "每次发布数量"
+      ],
+      "Leave blank for no limit": [
+        "留空表示不限制"
+      ],
+      "Loading logs...": [
+        "正在加载日志..."
+      ],
+      "Log more information for debugging": [
+        "记录更多信息以进行调试"
+      ],
+      "Maximum items to publish per day (0 for unlimited)": [
+        "每天最大发布项目数（0表示无限制）"
+      ],
+      "Minimum Time Gap for Recycling": [
+        "回收最小时间间隔"
+      ],
+      "No logs found.": [
+        "未找到日志。"
+      ],
+      "Number of items to publish each time": [
+        "每次发布的项目数量"
+      ],
+      "Only recycle items published on this day in previous years": [
+        "只回收往年同期发布的项目"
+      ],
+      "Post Status": [
+        "文章状态"
+      ],
+      "Post Type": [
+        "文章类型"
+      ],
+      "Primary Settings": [
+        "主要设置"
+      ],
+      "Publish random items; otherwise, the oldest items will be published first": [
+        "随机发布项目；否则，将首先发布最旧的项目"
+      ],
+      "Recycle items published on the same date in previous years": [
+        "回收往年同日发布的项目"
+      ],
+      "Recycle the oldest published items": [
+        "回收最旧的已发布项目"
+      ],
+      "Refresh": [
+        "刷新"
+      ],
+      "Restart the schedule if a post is published manually or by another plugin": [
+        "如果文章是手动发布或由其他插件发布，则重启计划"
+      ],
+      "Save": [
+        "保存"
+      ],
+      "Schedule": [
+        "计划"
+      ],
+      "Set how often the trigger runs": [
+        "设置触发器运行频率"
+      ],
+      "Settings saved.": [
+        "设置已保存"
+      ],
+      "Target Filters": [
+        "目标过滤器"
+      ],
+      "Treat as New": [
+        "完全重新发布"
+      ],
+      "Trigger Interval": [
+        "触发间隔"
+      ],
+			"Publish Randomly?":[
+				"随机顺序发布？"
+			],
+			"Restart Schedule on Manual Publish?":[
+				"手工发布时重置调度"
+			],
+			"Enable Debug Mode?":[
+				"开启调试模式？"
+			],
+			"Enable Recycle Mode?":[
+				"开启回收模式？"
+			]
+    }
+  }
+}

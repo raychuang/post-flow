@@ -4,7 +4,7 @@ import { __ } from '@wordpress/i18n';
 import { store as noticesStore } from '@wordpress/notices';
 
 
-const TEXTDOMAIN=window.postflowData.textdomain || 'postflow';
+const TEXTDOMAIN=window.postflowData.textdomain || 'post-flow';
 
 const getSettings=(callback) =>{
 	apiFetch( { path: '/wp/v2/settings' } ).then( ( data ) => {

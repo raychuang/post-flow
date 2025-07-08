@@ -1,0 +1,148 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: post-flow\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/post-flow\n"
+"POT-Creation-Date: 2025-07-08 09:57+40\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: Python WP i18n Generator \n"
+
+#: post-flow.php:174
+msgid "All Weekday"
+msgstr ""
+
+#: post-flow.php:166
+msgid "Allow"
+msgstr ""
+
+#: PostFlowSchedule.php:123
+msgid "Could not find schedule entry. Another plugin might be interfering."
+msgstr ""
+
+#: PostFlowSchedule.php:161
+msgid "DEBUG: Cron hook triggered, looking for eligible posts..."
+msgstr ""
+
+#: PostFlowSchedule.php:174
+msgid "DEBUG: Daily limit of %d reached."
+msgstr ""
+
+#: PostFlowSchedule.php:421
+msgid "DEBUG: Manual publish of post %d triggered a schedule restart."
+msgstr ""
+
+#: PostFlowSchedule.php:137
+#: PostFlowSchedule.php:261
+msgid "DEBUG: Next run scheduled for %s."
+msgstr ""
+
+#: PostFlowSchedule.php:197
+msgid "DEBUG: No eligible posts found, entering Recycle Mode."
+msgstr ""
+
+#: post-flow.php:212
+msgid "Days"
+msgstr ""
+
+#: post-flow.php:162
+msgid "Disallow"
+msgstr ""
+
+#: PostFlowSchedule.php:236
+msgid "ERROR: Failed to update post %d. Reason: %s"
+msgstr ""
+
+#: post-flow.php:179
+msgid "Friday"
+msgstr ""
+
+#: post-flow.php:208
+msgid "Hours"
+msgstr ""
+
+#: post-flow.php:101
+msgid "Loading…"
+msgstr ""
+
+#: post-flow.php:204
+msgid "Minutes"
+msgstr ""
+
+#: post-flow.php:175
+msgid "Monday"
+msgstr ""
+
+#: PostFlowSchedule.php:226
+msgid "POST PUBLISHED: '%s' (ID: %d) from status '%s'"
+msgstr ""
+
+#: PostFlowSchedule.php:223
+msgid "POST RECYCLED: '%s' (ID: %d)"
+msgstr ""
+
+#: post-flow.php:92
+#: post-flow.php:93
+msgid "Post Flow"
+msgstr ""
+
+#: PostFlowSchedule.php:125
+msgid "Post Flow Scheduler Enabled!"
+msgstr ""
+
+#: PostFlowSchedule.php:350
+msgid "Post Flow Scheduler Interval"
+msgstr ""
+
+#: post-flow.php:180
+msgid "Saturday"
+msgstr ""
+
+#: post-flow.php:200
+msgid "Seconds"
+msgstr ""
+
+#: post-flow.php:181
+msgid "Sunday"
+msgstr ""
+
+#: post-flow.php:178
+msgid "Thursday"
+msgstr ""
+
+#: post-flow.php:185
+msgid "Time From"
+msgstr ""
+
+#: post-flow.php:190
+msgid "Time To"
+msgstr ""
+
+#: post-flow.php:176
+msgid "Tuesday"
+msgstr ""
+
+#: post-flow.php:159
+msgid "Type"
+msgstr ""
+
+#: PostFlowSchedule.php:253
+msgid "Unable to find any eligible posts to publish or recycle."
+msgstr ""
+
+#: post-flow.php:177
+msgid "Wednesday"
+msgstr ""
+
+#: post-flow.php:172
+msgid "Weekday"
+msgstr ""
+
+#: PostFlowSchedule.php:127
+msgid "wp_schedule_event() failed. Another plugin might be interfering."
+msgstr ""
+
