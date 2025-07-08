@@ -39,8 +39,6 @@ final class PostFlow_Manager {
         register_activation_hook(POSTFLOW_PLUGIN_FILE, [$this, 'activate']);
         register_deactivation_hook(POSTFLOW_PLUGIN_FILE, [$this, 'deactivate']);
 
-        $this->register_rest_settings();
-
         $this->load_config();
         $this->scheduler_engine = new PostFlowSchedule($this->config);
 
@@ -66,7 +64,7 @@ final class PostFlow_Manager {
             add_option(POSTFLOW_OPTION_NAME, $this->get_default_settings());
         }
 		if (!wp_next_scheduled('postflow_log_cleanup')) {
-            wp_schedule_event(time(), 'hourly', 'postflow_log_cleanup');
+            wp_schedule_event(time(), 'daily', 'postflow_log_cleanup');
         }
     }
 
@@ -85,6 +83,7 @@ final class PostFlow_Manager {
 
 	public function plugin_init(){
 		load_plugin_textdomain(POSTFLOW_TEXTDOMAIN, false, dirname( plugin_basename( __FILE__ ) ) . '/languages');
+		$this->register_rest_settings();
 	}
 
     public function reload_scheduler($oldConfig,$newConfig): void {
@@ -434,8 +433,8 @@ final class PostFlow_Manager {
 			'version' => POSTFLOW_SETTING_VERSION,
 			'enable' => false,
 			'trigger' => array(
-				'value' => 60,
-				'unit' => 'seconds',
+				'value' => 1,
+				'unit' => 'hours',
 			),
 			'publish_count' => 1,
 			'daily_limit' => 0,
@@ -464,7 +463,7 @@ final class PostFlow_Manager {
         $table_name = $wpdb->prefix . self::$DB_NAME;
         $log_count = (int) $wpdb->get_var("SELECT COUNT(id) FROM {$table_name}");
 
-        if ($log_count >= 100) {
+        if ($log_count >= 1000) {
             $wpdb->query("DELETE FROM {$table_name} ORDER BY id ASC LIMIT 500");
         }
     }

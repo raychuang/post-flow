@@ -1,9 +1,10 @@
 import { useState,useEffect } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
-import {Button ,Panel, PanelBody, PanelRow,TextControl,CustomSelectControl,CheckboxControl,SelectControl} from '@wordpress/components';
+import {Button ,Panel, PanelBody, PanelRow,TextControl,CustomSelectControl,CheckboxControl,SelectControl,ToggleControl} from '@wordpress/components';
 import { getSettings,useSaveSettings,TEXTDOMAIN } from '../utils/utils';
 import { MultiSelectControl } from '@codeamp/block-components';
 import LogViewer from './LogViewer';
+import Notices from './Notice'
 
 const Dashboard = () => {
 	const [settings, setSettings] = useState(window.postflowData.default_settings || {});
@@ -54,9 +55,25 @@ const Dashboard = () => {
 			weekdayLabel.label,
 			row.timefrom, row.timeto);
 	}
+	const toggleEnable = () => {
+		const { enable } = settings;
+		const newSettings = { ...settings, enable: !enable };
+		saveSettings(newSettings);
+		setSettings(newSettings);
+	}
 
     return (
-		<div className="postflow-dashboard">
+		<>
+			<Notices/>
+			<div className="app-header">
+				<h2 className='app-title'>Post Flow</h2>
+				<ToggleControl
+				label={ settings.enable ? __( 'Enabled',TEXTDOMAIN ): __( 'Disabled', TEXTDOMAIN ) }
+				checked={ settings.enable }
+				onChange={toggleEnable}
+				/>
+			</div>
+            {settings.enable && <div className="postflow-dashboard">
 			<Panel className='dashboard'>
 				<PanelBody title={ __( 'Primary Settings', TEXTDOMAIN ) }>
 					<PanelRow>
@@ -264,7 +281,8 @@ const Dashboard = () => {
 				{ __( 'Save', TEXTDOMAIN ) }
 			</Button>
 			<LogViewer />
-		</div>
+		</div>}
+		</>
      );
 }
 

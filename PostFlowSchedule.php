@@ -82,7 +82,6 @@ class PostFlowSchedule {
         // Core scheduling hooks
         add_action(self::$CRON_HOOK, [$this, 'auto_post']);
         add_filter('cron_schedules', [$this, 'set_next_schedule'], 99);
-
         // Reliability hooks
         add_action('wp_head', [$this, 'heartbeat']);
 
@@ -90,6 +89,8 @@ class PostFlowSchedule {
         if (!empty($this->config['restart_on_manual'])) {
             add_action('publish_post', [$this, 'check_for_restart'], 10, 2);
         }
+		//invoker heartbeat manually once
+		$this->heartbeat();
     }
 
 	public function unregister_runtime_hooks(): void {
