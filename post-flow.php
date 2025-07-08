@@ -15,7 +15,7 @@ defined('ABSPATH') or die('No direct script access allowed!');
 
 require_once plugin_dir_path(__FILE__) . 'PostFlowSchedule.php';
 
-define('POSTFLOW_TEXTDOMAIN', 'post-flow');
+
 define('POSTFLOW_OPTION_NAME', 'post_flow_settings');
 define('POSTFLOW_PLUGIN_FILE', __FILE__);
 define('POSTFLOW_SETTING_VERSION', '1.0.0');
@@ -82,7 +82,7 @@ final class PostFlow_Manager {
     }
 
 	public function plugin_init(){
-		load_plugin_textdomain(POSTFLOW_TEXTDOMAIN, false, dirname( plugin_basename( __FILE__ ) ) . '/languages');
+		load_plugin_textdomain('post-flow', false, dirname( plugin_basename( __FILE__ ) ) . '/languages');
 		$this->register_rest_settings();
 	}
 
@@ -93,8 +93,8 @@ final class PostFlow_Manager {
 
     public function init_menu(): void {
         add_options_page(
-            __('Post Flow', POSTFLOW_TEXTDOMAIN),
-            __('Post Flow', POSTFLOW_TEXTDOMAIN),
+            __('Post Flow', 'post-flow'),
+            __('Post Flow', 'post-flow'),
             'manage_options',
             'postflow',
             [$this, 'admin_page']
@@ -102,11 +102,11 @@ final class PostFlow_Manager {
     }
 
     public function admin_page(): void {
-        printf('<div class="wrap" id="post-flow">%s</div>', esc_html__('Loading…', POSTFLOW_TEXTDOMAIN));
+        printf('<div class="wrap" id="post-flow">%s</div>', esc_html__('Loading…', 'post-flow'));
     }
 
     public function plugin_action_links($links): array {
-        $settings_link = '<a href="' . admin_url('options-general.php?page=postflow') . '">'.esc_html__("Setting",POSTFLOW_TEXTDOMAIN).'</a>';
+        $settings_link = '<a href="' . admin_url('options-general.php?page=postflow') . '">'.esc_html__("Setting",'post-flow').'</a>';
         array_unshift($links, $settings_link);
         return $links;
     }
@@ -129,14 +129,14 @@ final class PostFlow_Manager {
             $asset['version'],
             true
         );
-		wp_set_script_translations('postflow-script',POSTFLOW_TEXTDOMAIN,plugin_dir_path( __FILE__ ) . 'languages');
+		wp_set_script_translations('postflow-script','post-flow',plugin_dir_path( __FILE__ ) . 'languages');
 
         wp_localize_script(
             'postflow-script',
             'postflowData',
             [
 				'default_settings' => $this->get_default_settings(),
-                'textdomain' => POSTFLOW_TEXTDOMAIN,
+                'textdomain' => 'post-flow',
                 'publish_types' => $this->get_publish_types(),
                 'publish_cates' => $this->get_publish_cates(),
                 'publish_status' => $this->get_publish_status(),
@@ -160,38 +160,38 @@ final class PostFlow_Manager {
 	private function schedule_options() {
 		return array(
 			'type' => array(
-				'label'=> __('Type', POSTFLOW_TEXTDOMAIN),
+				'label'=> __('Type', 'post-flow'),
 				'options' => array(
 					array(
-						'label' => __('Disallow', POSTFLOW_TEXTDOMAIN),
+						'label' => __('Disallow', 'post-flow'),
 						'value' =>false
 					),
 					array(
-						'label' => __('Allow', POSTFLOW_TEXTDOMAIN),
+						'label' => __('Allow', 'post-flow'),
 						'value' => true
 					),
 				),
 			),
 			'weekday' =>array(
-				'label' => __('Weekday', POSTFLOW_TEXTDOMAIN),
+				'label' => __('Weekday', 'post-flow'),
 				'options' => array(
-					array('label' => __('All Weekday', POSTFLOW_TEXTDOMAIN), 'value' => 0),
-					array('label' => __('Monday', POSTFLOW_TEXTDOMAIN), 'value' => 1),
-					array('label' => __('Tuesday', POSTFLOW_TEXTDOMAIN), 'value' => 2),
-					array('label' => __('Wednesday', POSTFLOW_TEXTDOMAIN), 'value' => 3),
-					array('label' => __('Thursday', POSTFLOW_TEXTDOMAIN), 'value' => 4),
-					array('label' => __('Friday', POSTFLOW_TEXTDOMAIN), 'value' => 5),
-					array('label' => __('Saturday', POSTFLOW_TEXTDOMAIN), 'value' => 6),
-					array('label' => __('Sunday', POSTFLOW_TEXTDOMAIN), 'value' => 7),
+					array('label' => __('All Weekday', 'post-flow'), 'value' => 0),
+					array('label' => __('Monday', 'post-flow'), 'value' => 1),
+					array('label' => __('Tuesday', 'post-flow'), 'value' => 2),
+					array('label' => __('Wednesday', 'post-flow'), 'value' => 3),
+					array('label' => __('Thursday', 'post-flow'), 'value' => 4),
+					array('label' => __('Friday', 'post-flow'), 'value' => 5),
+					array('label' => __('Saturday', 'post-flow'), 'value' => 6),
+					array('label' => __('Sunday', 'post-flow'), 'value' => 7),
 				),
 			),
 			'timefrom' => array(
-				'label' => __('Time From', POSTFLOW_TEXTDOMAIN),
+				'label' => __('Time From', 'post-flow'),
 				'type' => 'time',
 				'placeholder' => '00:00',
 			),
 			'timeto' => array(
-				'label' => __('Time To', POSTFLOW_TEXTDOMAIN),
+				'label' => __('Time To', 'post-flow'),
 				'type' => 'time',
 				'placeholder' => '23:59',
 			),
@@ -201,19 +201,19 @@ final class PostFlow_Manager {
 		return array(
 			array(
 				'key' => 'seconds',
-				'name' => __('Seconds', POSTFLOW_TEXTDOMAIN),
+				'name' => __('Seconds', 'post-flow'),
 			),
 			array(
 				'key' => 'minutes',
-				'name' => __('Minutes', POSTFLOW_TEXTDOMAIN),
+				'name' => __('Minutes', 'post-flow'),
 			),
 			array(
 				'key' => 'hours',
-				'name' => __('Hours', POSTFLOW_TEXTDOMAIN),
+				'name' => __('Hours', 'post-flow'),
 			),
 			array(
 				'key' => 'days',
-				'name' => __('Days', POSTFLOW_TEXTDOMAIN),
+				'name' => __('Days', 'post-flow'),
 			),
 		);
 	}
@@ -504,7 +504,7 @@ final class PostFlow_Manager {
         global $wpdb;
         $table_name = $wpdb->prefix . self::$DB_NAME;
         $wpdb->query("TRUNCATE TABLE $table_name");
-        return new WP_REST_Response(['message' => __('All logs cleared.', POSTFLOW_TEXTDOMAIN)], 200);
+        return new WP_REST_Response(['message' => __('All logs cleared.', 'post-flow')], 200);
     }
 
 }

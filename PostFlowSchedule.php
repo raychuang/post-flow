@@ -121,11 +121,11 @@ class PostFlowSchedule {
         $schedules = wp_get_schedules();
 
         if (!isset($schedules[self::$CRON_SCHEDULE])) {
-            $message = __("Could not find schedule entry. Another plugin might be interfering.", 'POSTFLOW_TEXTDOMAIN');
+            $message = __("Could not find schedule entry. Another plugin might be interfering.", 'post-flow');
         } elseif (wp_schedule_event($timestamp, self::$CRON_SCHEDULE, self::$CRON_HOOK) !== false) {
-            $message = $restart ? null : __("Post Flow Scheduler Enabled!", POSTFLOW_TEXTDOMAIN);
+            $message = $restart ? null : __("Post Flow Scheduler Enabled!", 'post-flow');
         } else {
-            $message = __("wp_schedule_event() failed. Another plugin might be interfering.", POSTFLOW_TEXTDOMAIN);
+            $message = __("wp_schedule_event() failed. Another plugin might be interfering.", 'post-flow');
         }
 
         if ($message) {
@@ -134,7 +134,7 @@ class PostFlowSchedule {
 
         if ($this->config['debug_mode']) {
             $scheduled_time = wp_next_scheduled(self::$CRON_HOOK);
-            $formatted_time = date("Y-m-d H:i:s", $scheduled_time + (get_option('gmt_offset') * HOUR_IN_SECONDS));
+            $formatted_time =  gmdate("Y-m-d H:i:s", $scheduled_time);
             $this->write_log(sprintf("DEBUG: Next run scheduled for %s.", $formatted_time));
         }
 
@@ -221,10 +221,20 @@ class PostFlowSchedule {
 							wp_update_post(['ID' => $post_id, 'post_status' => 'draft']);
 						}
 						$update_data = apply_filters('pfs_recycle_post', $update_data);
-						$log_message = sprintf(__("POST RECYCLED: '%s' (ID: %d)", POSTFLOW_TEXTDOMAIN), $post_title, $post_id);
+						$log_message = sprintf(
+							 /* translators: 1: post title 2: post id */
+							__("POST RECYCLED: '%1\$s' (ID: %2\$d)", 'post-flow'),
+							$post_title,
+							$post_id
+						);
 					} else {
 						$update_data = apply_filters('pfs_publish_post', $update_data);
-						$log_message = sprintf(__("POST PUBLISHED: '%s' (ID: %d) from status '%s'", POSTFLOW_TEXTDOMAIN), $post_title, $post_id, $current_status);
+						$log_message = sprintf(
+							 /* translators: 1: post title 2: post id 3: post status */
+							__("POST PUBLISHED: '%1\$s' (ID: %2\$d) from status '%3\$s'", 'post-flow'),
+							 $post_title,
+							 $post_id,
+							 $current_status);
 					}
 
 					self::$is_self_update = true;
@@ -258,7 +268,7 @@ class PostFlowSchedule {
         }
 		if($this->config['debug_mode']) {
 			$scheduledTime = wp_next_scheduled(self::$CRON_HOOK);
-			$formatTime = date("Y-m-d H:i:s", $scheduledTime + (get_option( 'gmt_offset' ) * HOUR_IN_SECONDS )) . " " . get_option('timezone_string');
+			$formatTime=gmdate("Y-m-d H:i:s",$scheduled_time);
 			$this->write_log(sprintf("DEBUG: Next run scheduled for %s.", $formatTime));
 		}
     }
@@ -288,14 +298,14 @@ class PostFlowSchedule {
         if ($recycle_conf['history_day']) {
             $today = current_time('timestamp');
             $args['date_query'][] = [
-                'month' => date('n', $today),
-                'day'   => date('j', $today),
+                'month' => wp_date('n', $today),
+                'day'   => wp_date('j', $today),
 				'before'=>'today'
 			];
         }else{
 			if ($recycle_conf['min_age']['value'] > 0) {
 				$seconds = self::time_to_seconds($recycle_conf['min_age']['value'], $recycle_conf['min_age']['unit']);
-				$before_time = date('Y-m-d H:i:s', current_time('timestamp') - $seconds);
+				$before_time = wp_date('Y-m-d H:i:s', current_time('timestamp') - $seconds);
 				$args['date_query'][] = [
 					'before' => $before_time,
 					'inclusive' => false,
@@ -348,7 +358,7 @@ class PostFlowSchedule {
         if ($this->config['enable']) {
             $schedules[self::$CRON_SCHEDULE] = [
                 'interval' => $this->time_to_seconds($this->config['trigger']['value'], $this->config['trigger']['unit']),
-                'display'  => __('Post Flow Scheduler Interval', POSTFLOW_TEXTDOMAIN)
+                'display'  => __('Post Flow Scheduler Interval', 'post-flow')
             ];
         }
         return $schedules;
@@ -363,8 +373,8 @@ class PostFlowSchedule {
         }
 
         $now = current_time('timestamp');
-        $current_weekday = (int)date('N', $now); // 1 (Mon) - 7 (Sun)
-        $current_time = date('H:i', $now);
+        $current_weekday = (int)gmdate('N', $now); // 1 (Mon) - 7 (Sun)
+        $current_time = gmdate('H:i', $now);
 
         $has_allow = false;
         $allow_matched = false;
@@ -441,7 +451,7 @@ class PostFlowSchedule {
         $level = $levels[$level_str] ?? 2;
 
         $wpdb->insert($table_name, [
-            'log_time'  => date('Y-m-d H:i:s'),
+            'log_time'  => wp_date('Y-m-d H:i:s'),
             'msg'   => $msg,
             'level' => $level,
         ]);
