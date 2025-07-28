@@ -4,26 +4,27 @@
  * Description:       Post Flow designed to transform your content strategy from static to dynamic. Post Flow intelligently schedules and republishes your posts, ensuring a continuous, vibrant stream of content that keeps your website feeling fresh and engaging for your visitors.
  * Requires at least: 5.8
  * Requires PHP:      7.4
- * Version:           1.0.0
+ * Version:           1.0.1
  * Author:            Tensor Ray
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       post-flow
  */
+namespace rayhome1987\postflow;
 
 defined('ABSPATH') or die('No direct script access allowed!');
 
 require_once plugin_dir_path(__FILE__) . 'PostFlowSchedule.php';
 
 
-define('POSTFLOW_OPTION_NAME', 'post_flow_settings');
-define('POSTFLOW_PLUGIN_FILE', __FILE__);
-define('POSTFLOW_SETTING_VERSION', '1.0.0');
+define('POSTFL_OPTION_NAME', 'postfl_settings');
+define('POSTFL_PLUGIN_FILE', __FILE__);
+define('POSTFL_SETTING_VERSION', '1.0.1');
 
-final class PostFlow_Manager {
+final class PostFL_Manager {
 
     private static $instance;
-	private static $DB_NAME = 'pfs_log';
+	private static $DB_NAME = 'postfl_log';
     private $config;
     private $scheduler_engine;
 
@@ -36,53 +37,79 @@ final class PostFlow_Manager {
     }
 
  	private function __construct() {
-        register_activation_hook(POSTFLOW_PLUGIN_FILE, [$this, 'activate']);
-        register_deactivation_hook(POSTFLOW_PLUGIN_FILE, [$this, 'deactivate']);
+        register_activation_hook(POSTFL_PLUGIN_FILE, [$this, 'activate']);
+        register_deactivation_hook(POSTFL_PLUGIN_FILE, [$this, 'deactivate']);
 
         $this->load_config();
-        $this->scheduler_engine = new PostFlowSchedule($this->config);
+        $this->scheduler_engine = new PostFL_Schedule($this->config);
 
 		add_action('init', [$this,'plugin_init']);
         add_action('admin_menu', [$this, 'init_menu']);
         add_action('admin_enqueue_scripts', [$this, 'admin_enqueue_scripts']);
-        add_action('update_option_' . POSTFLOW_OPTION_NAME, [$this, 'reload_scheduler'], 10, 2);
+        add_action('update_option_' . POSTFL_OPTION_NAME, [$this, 'reload_scheduler'], 10, 2);
 		add_action('rest_api_init', [$this, 'register_log_endpoint']);
-		add_action('postflow_log_cleanup', [$this, 'cleanup_logs']);
+		add_action('postfl_log_cleanup', [$this, 'cleanup_logs']);
 
-		add_filter('plugin_action_links_' . plugin_basename(POSTFLOW_PLUGIN_FILE), [$this, 'plugin_action_links']);
+		add_filter('plugin_action_links_' . plugin_basename(POSTFL_PLUGIN_FILE), [$this, 'plugin_action_links']);
     }
 
 	private function load_config(): void {
-		$saved_config = get_option(POSTFLOW_OPTION_NAME, []);
+		$saved_config = get_option(POSTFL_OPTION_NAME, []);
 		$this->config = wp_parse_args($saved_config, $this->get_default_settings());
 	}
 
     public function activate(): void {
         $this->db_install();
-        // 确保首次激活时选项存在
-        if (false === get_option(POSTFLOW_OPTION_NAME)) {
-            add_option(POSTFLOW_OPTION_NAME, $this->get_default_settings());
+        if (false === get_option(POSTFL_OPTION_NAME)) {
+            add_option(POSTFL_OPTION_NAME, $this->get_default_settings());
         }
-		if (!wp_next_scheduled('postflow_log_cleanup')) {
-            wp_schedule_event(time(), 'daily', 'postflow_log_cleanup');
+		if (!wp_next_scheduled('postfl_log_cleanup')) {
+            wp_schedule_event(time(), 'daily', 'postfl_log_cleanup');
         }
     }
 
     public function deactivate(): void {
-        // 清理设置和数据库表
-        delete_option(POSTFLOW_OPTION_NAME);
+        delete_option(POSTFL_OPTION_NAME);
         global $wpdb;
         $table_name = $wpdb->prefix . self::$DB_NAME;
         $wpdb->query("DROP TABLE IF EXISTS $table_name");
 
-        wp_clear_scheduled_hook(PostFlowSchedule::$CRON_HOOK);
-		wp_clear_scheduled_hook('postflow_log_cleanup');
-		delete_option(PostFlowSchedule::$DAILY_COUNTER_OPTION);
+        wp_clear_scheduled_hook(PostFL_Schedule::$CRON_HOOK);
+		wp_clear_scheduled_hook('postfl_log_cleanup');
+		delete_option(PostFL_Schedule::$DAILY_COUNTER_OPTION);
 		$this->scheduler_engine->unregister_runtime_hooks();
     }
 
 	public function plugin_init(){
 		$this->register_rest_settings();
+		if (is_admin() || wp_doing_ajax() || wp_doing_cron()) {
+        	$this->check_plugin_integrity();
+    	}
+	}
+
+	public function check_plugin_integrity(): void {
+		$current_version = $this->config['version'] ?? '';
+		if (version_compare($current_version, POSTFL_SETTING_VERSION, '<')) {
+			if (!$this->is_db_table_exists()) {
+				$this->db_install();
+			}
+			if (!wp_next_scheduled('postfl_log_cleanup')) {
+				wp_schedule_event(time(), 'daily', 'postfl_log_cleanup');
+			}
+			$this->config['version'] = POSTFL_SETTING_VERSION;
+			update_option(POSTFL_OPTION_NAME, $this->config);
+		}
+	}
+	
+	private function is_db_table_exists(): bool {
+		global $wpdb;
+		$table_name = $wpdb->prefix . self::$DB_NAME;
+    
+		$result = $wpdb->get_var($wpdb->prepare(
+			"SHOW TABLES LIKE %s",
+			$table_name
+		));
+		return $result === $table_name;
 	}
 
     public function reload_scheduler($oldConfig,$newConfig): void {
@@ -95,7 +122,7 @@ final class PostFlow_Manager {
             __('Post Flow', 'post-flow'),
             __('Post Flow', 'post-flow'),
             'manage_options',
-            'postflow',
+            'postfl_admin_page',
             [$this, 'admin_page']
         );
     }
@@ -105,13 +132,13 @@ final class PostFlow_Manager {
     }
 
     public function plugin_action_links($links): array {
-        $settings_link = '<a href="' . admin_url('options-general.php?page=postflow') . '">'.esc_html__("Setting",'post-flow').'</a>';
+        $settings_link = '<a href="' . admin_url('options-general.php?page=postfl_admin_page') . '">'.esc_html__("Setting",'post-flow').'</a>';
         array_unshift($links, $settings_link);
         return $links;
     }
 
     public function admin_enqueue_scripts($admin_page): void {
-        if ('settings_page_postflow' !== $admin_page) {
+        if ('settings_page_postfl_admin_page' !== $admin_page) {
             return;
         }
 
@@ -122,17 +149,17 @@ final class PostFlow_Manager {
         $asset = include $asset_file;
 
         wp_enqueue_script(
-            'postflow-script',
+            'postfl-script',
             plugins_url('build/index.js', __FILE__),
             $asset['dependencies'],
             $asset['version'],
             true
         );
-		wp_set_script_translations('postflow-script','post-flow',plugin_dir_path( __FILE__ ) . 'languages');
+		wp_set_script_translations('postfl-script','post-flow',plugin_dir_path( __FILE__ ) . 'languages');
 
         wp_localize_script(
-            'postflow-script',
-            'postflowData',
+            'postfl-script',
+            'postfl_data',
             [
 				'default_settings' => $this->get_default_settings(),
                 'textdomain' => 'post-flow',
@@ -146,7 +173,7 @@ final class PostFlow_Manager {
         );
 
         wp_enqueue_style(
-            'postflow-script-style',
+            'postfl-script-style',
             plugins_url('build/index.css', __FILE__),
             array_filter(
                 $asset['dependencies'],
@@ -269,21 +296,125 @@ final class PostFlow_Manager {
     }
 
     public function register_rest_settings(): void {
-		if (false === get_option(POSTFLOW_OPTION_NAME)) {
-			add_option(POSTFLOW_OPTION_NAME, $this->get_default_settings());
-			$this->load_config();
-		}
+        if (false === get_option(POSTFL_OPTION_NAME)) {
+            add_option(POSTFL_OPTION_NAME, $this->get_default_settings());
+            $this->load_config();
+        }
         register_setting(
             'options',
-            POSTFLOW_OPTION_NAME,
+            POSTFL_OPTION_NAME,
             [
                 'type' => 'object',
                 'default' => $this->get_default_settings(),
+                'sanitize_callback' => [$this, 'sanitize_settings'],
                 'show_in_rest' => [
                     'schema' => $this->get_settings_schema(),
                 ],
             ]
         );
+    }
+
+    public function sanitize_settings($input) {
+        $sanitized = [];
+        $defaults = $this->get_default_settings();
+        
+        // 验证并清理版本号
+        $sanitized['version'] = sanitize_text_field($input['version'] ?? $defaults['version']);
+        
+        $sanitized['enable'] = isset($input['enable']) ? (bool) $input['enable'] : $defaults['enable'];
+        $sanitized['random_mode'] = isset($input['random_mode']) ? (bool) $input['random_mode'] : $defaults['random_mode'];
+        $sanitized['restart_on_manual'] = isset($input['restart_on_manual']) ? (bool) $input['restart_on_manual'] : $defaults['restart_on_manual'];
+        $sanitized['debug_mode'] = isset($input['debug_mode']) ? (bool) $input['debug_mode'] : $defaults['debug_mode'];
+        
+        $sanitized['trigger'] = [
+            'value' => isset($input['trigger']['value']) ? max(1, intval($input['trigger']['value'])) : $defaults['trigger']['value'],
+            'unit' => in_array($input['trigger']['unit'] ?? '', ['seconds', 'minutes', 'hours', 'days']) 
+                ? $input['trigger']['unit'] 
+                : $defaults['trigger']['unit']
+        ];
+        
+        $sanitized['publish_count'] = isset($input['publish_count']) ? max(1, intval($input['publish_count'])) : $defaults['publish_count'];
+        $sanitized['daily_limit'] = isset($input['daily_limit']) ? max(0, intval($input['daily_limit'])) : $defaults['daily_limit'];
+        
+        $sanitized['recycle'] = [
+            'enable' => isset($input['recycle']['enable']) ? (bool) $input['recycle']['enable'] : $defaults['recycle']['enable'],
+            'as_new' => isset($input['recycle']['as_new']) ? (bool) $input['recycle']['as_new'] : $defaults['recycle']['as_new'],
+            'history_day' => isset($input['recycle']['history_day']) ? (bool) $input['recycle']['history_day'] : $defaults['recycle']['history_day'],
+            'min_age' => [
+                'value' => isset($input['recycle']['min_age']['value']) ? max(0, intval($input['recycle']['min_age']['value'])) : $defaults['recycle']['min_age']['value'],
+                'unit' => in_array($input['recycle']['min_age']['unit'] ?? '', ['seconds', 'minutes', 'hours', 'days']) 
+                    ? $input['recycle']['min_age']['unit'] 
+                    : $defaults['recycle']['min_age']['unit']
+            ]
+        ];
+        
+        $sanitized['schedule'] = [];
+        if (isset($input['schedule']) && is_array($input['schedule'])) {
+            foreach ($input['schedule'] as $schedule_item) {
+                if (is_array($schedule_item)) {
+                    $item = [
+                        'type' => isset($schedule_item['type']) ? (bool) $schedule_item['type'] : false,
+                        'weekday' => isset($schedule_item['weekday']) && in_array($schedule_item['weekday'], range(0, 7)) 
+                            ? intval($schedule_item['weekday']) 
+                            : 0,
+                        'timefrom' => isset($schedule_item['timefrom']) && preg_match('/^(0[0-9]|1[0-9]|2[0-3]):[0-5][0-9]$/', $schedule_item['timefrom']) 
+                            ? $schedule_item['timefrom'] 
+                            : '00:00',
+                        'timeto' => isset($schedule_item['timeto']) && preg_match('/^(0[0-9]|1[0-9]|2[0-3]):[0-5][0-9]$/', $schedule_item['timeto']) 
+                            ? $schedule_item['timeto'] 
+                            : '23:59'
+                    ];
+                    $sanitized['schedule'][] = $item;
+                }
+            }
+        }
+        
+        $valid_post_types = get_post_types(['public' => true], 'names');
+        $sanitized['publish_type'] = [];
+        if (isset($input['publish_type']) && is_array($input['publish_type'])) {
+            foreach ($input['publish_type'] as $type) {
+                if (in_array($type, $valid_post_types)) {
+                    $sanitized['publish_type'][] = sanitize_text_field($type);
+                }
+            }
+        }
+        if (empty($sanitized['publish_type'])) {
+            $sanitized['publish_type'] = $defaults['publish_type'];
+        }
+        
+        $sanitized['publish_cate'] = [];
+        if (isset($input['publish_cate']) && is_array($input['publish_cate'])) {
+            foreach ($input['publish_cate'] as $cate_id) {
+                $cate_id = intval($cate_id);
+                if ($cate_id > 0 && term_exists($cate_id, 'category')) {
+                    $sanitized['publish_cate'][] = $cate_id;
+                }
+            }
+        }
+        
+        $valid_statuses = array_keys(get_post_statuses());
+        $sanitized['publish_status'] = [];
+        if (isset($input['publish_status']) && is_array($input['publish_status'])) {
+            foreach ($input['publish_status'] as $status) {
+                if (in_array($status, $valid_statuses)) {
+                    $sanitized['publish_status'][] = sanitize_text_field($status);
+                }
+            }
+        }
+        if (empty($sanitized['publish_status'])) {
+            $sanitized['publish_status'] = $defaults['publish_status'];
+        }
+        
+        $sanitized['publish_author'] = [];
+        if (isset($input['publish_author']) && is_array($input['publish_author'])) {
+            foreach ($input['publish_author'] as $author_id) {
+                $author_id = intval($author_id);
+                if ($author_id > 0 && get_user_by('id', $author_id)) {
+                    $sanitized['publish_author'][] = $author_id;
+                }
+            }
+        }
+        return $sanitized;
     }
 
     private function get_settings_schema(): array {
@@ -429,7 +560,7 @@ final class PostFlow_Manager {
 
     private function get_default_settings(): array {
         return array(
-			'version' => POSTFLOW_SETTING_VERSION,
+			'version' => POSTFL_SETTING_VERSION,
 			'enable' => false,
 			'trigger' => array(
 				'value' => 1,
@@ -484,7 +615,7 @@ final class PostFlow_Manager {
             }
         ]);
     }
-	public function get_logs_callback(WP_REST_Request $request) {
+	public function get_logs_callback($request) {
         global $wpdb;
         $table_name = $wpdb->prefix . self::$DB_NAME;
         $limit = $request->get_param('limit') ? (int) $request->get_param('limit') : 100;
@@ -496,16 +627,16 @@ final class PostFlow_Manager {
             )
         );
 
-        return new WP_REST_Response($results, 200);
+        return new \WP_REST_Response($results, 200);
     }
 
-	public function clear_logs_callback(WP_REST_Request $request) {
+	public function clear_logs_callback(\WP_REST_Request $request) {
         global $wpdb;
         $table_name = $wpdb->prefix . self::$DB_NAME;
         $wpdb->query("TRUNCATE TABLE $table_name");
-        return new WP_REST_Response(['message' => __('All logs cleared.', 'post-flow')], 200);
+        return new \WP_REST_Response(['message' => __('All logs cleared.', 'post-flow')], 200);
     }
 
 }
 
-PostFlow_Manager::get_instance();
+PostFL_Manager::get_instance();

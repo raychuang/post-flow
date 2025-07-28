@@ -4,12 +4,12 @@ import { __ } from '@wordpress/i18n';
 import { store as noticesStore } from '@wordpress/notices';
 
 
-const TEXTDOMAIN=window.postflowData.textdomain || 'post-flow';
+const TEXTDOMAIN=window.postfl_data.textdomain || 'post-flow';
 
 const getSettings=(callback) =>{
 	apiFetch( { path: '/wp/v2/settings' } ).then( ( data ) => {
-		if (data.post_flow_settings) {
-			callback(data.post_flow_settings);
+		if (data.postfl_settings) {
+			callback(data.postfl_settings);
 		} else {
 			callback({});
 		}
@@ -22,7 +22,7 @@ const useSaveSettings = () => {
             path: '/wp/v2/settings',
             method: 'POST',
             data: {
-                post_flow_settings: settings,
+                postfl_settings: settings,
             },
         }).then(() => {
             createSuccessNotice(

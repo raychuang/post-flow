@@ -7,7 +7,7 @@ import LogViewer from './LogViewer';
 import Notices from './Notice'
 
 const Dashboard = () => {
-	const [settings, setSettings] = useState(window.postflowData.default_settings || {});
+	const [settings, setSettings] = useState(window.postfl_data.default_settings || {});
 	const saveSettings = useSaveSettings();
 
 	useEffect( () => {
@@ -18,8 +18,8 @@ const Dashboard = () => {
 		});
     }, [] );
 
-	const scheduleOptions = window.postflowData.schedule_options
-	const timeUnitOptions = window.postflowData.time_units;
+	const scheduleOptions = window.postfl_data.schedule_options
+	const timeUnitOptions = window.postfl_data.time_units;
 
 	const [scheduleRow, setScheduleRow] = useState({
 		type: false,
@@ -245,26 +245,26 @@ const Dashboard = () => {
 							<MultiSelectControl
 								label={__( 'Post Type', 'post-flow' ) }
 								value={ settings.publish_type || [] }
-								options={ window.postflowData.publish_types || [] }
+								options={ window.postfl_data.publish_types || [] }
 								onChange={ value => setSettings({ ...settings, publish_type: value }) }
 							/>
 
 							<MultiSelectControl
 								label={__( 'Post Status', 'post-flow' ) }
 								value={ settings.publish_status || [] }
-								options={ window.postflowData.publish_status || [] }
+								options={ window.postfl_data.publish_status || [] }
 								onChange={ value => setSettings({ ...settings, publish_status: value }) }
 							/>
 							<MultiSelectControl
 								label={__( 'Category', 'post-flow' ) }
 								value={ settings.publish_cate || [] }
-								options={ window.postflowData.publish_cates || [] }
+								options={ window.postfl_data.publish_cates || [] }
 								onChange={ value => setSettings({ ...settings, publish_cate: value }) }
 							/>
 							<MultiSelectControl
 								label={__( 'Author', 'post-flow' ) }
 								value={ settings.publish_author || [] }
-								options={ window.postflowData.publish_authors || [] }
+								options={ window.postfl_data.publish_authors || [] }
 								onChange={ value => setSettings({ ...settings, publish_author: value }) }
 							/>
 						</div>

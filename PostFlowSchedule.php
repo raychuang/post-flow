@@ -1,19 +1,20 @@
 <?php
-class PostFlowSchedule {
+namespace rayhome1987\postflow;
+class PostFL_Schedule {
 
-    public static $DAILY_COUNTER_OPTION = 'pfs_daily_counter';
+    public static $DAILY_COUNTER_OPTION = 'postfl_daily_counter';
 
     /**
      * The custom cron hook name.
      * @var string
      */
-    public static $CRON_HOOK = 'pfs_auto_post_hook';
+    public static $CRON_HOOK = 'postfl_auto_post_hook';
 
     /**
      * The custom cron schedule name.
      * @var string
      */
-    private static  $CRON_SCHEDULE = 'pfs_schedule';
+    private static  $CRON_SCHEDULE = 'postfl_schedule';
 
     /**
      * The plugin configuration array.
@@ -25,7 +26,7 @@ class PostFlowSchedule {
      * The transient key for the job lock.
      * @var string
      */
-    private static $JOB_LOCK_KEY = 'pfs_job_lock';
+    private static $JOB_LOCK_KEY = 'postfl_job_lock';
 
 	/**
      * The duration in seconds for the job lock to prevent race conditions.
@@ -189,8 +190,8 @@ class PostFlowSchedule {
 				'ignore_sticky_posts' => true,
 			];
 
-			$args = apply_filters('pfs_eligible_query', $args);
-			$results = new WP_Query($args);
+			$args = apply_filters('postfl_eligible_query', $args);
+			$results = new \WP_Query($args);
 
 			// If no eligible posts, try to recycle
 			if (!$results->have_posts() && $this->config['recycle']['enable']) {
@@ -220,7 +221,7 @@ class PostFlowSchedule {
 							// Temporarily set to draft to regenerate slugs, etc.
 							wp_update_post(['ID' => $post_id, 'post_status' => 'draft']);
 						}
-						$update_data = apply_filters('pfs_recycle_post', $update_data);
+						$update_data = apply_filters('postfl_recycle_post', $update_data);
 						$log_message = sprintf(
 							 /* translators: 1: post title 2: post id */
 							__("POST RECYCLED: '%1\$s' (ID: %2\$d)", 'post-flow'),
@@ -228,7 +229,7 @@ class PostFlowSchedule {
 							$post_id
 						);
 					} else {
-						$update_data = apply_filters('pfs_publish_post', $update_data);
+						$update_data = apply_filters('postfl_publish_post', $update_data);
 						$log_message = sprintf(
 							 /* translators: 1: post title 2: post id 3: post status */
 							__("POST PUBLISHED: '%1\$s' (ID: %2\$d) from status '%3\$s'", 'post-flow'),
@@ -267,7 +268,7 @@ class PostFlowSchedule {
             delete_transient(self::$JOB_LOCK_KEY);
         }
 		if($this->config['debug_mode']) {
-			$scheduledTime = wp_next_scheduled(self::$CRON_HOOK);
+			$scheduled_time = wp_next_scheduled(self::$CRON_HOOK);
 			$formatTime=gmdate("Y-m-d H:i:s",$scheduled_time);
 			$this->write_log(sprintf("DEBUG: Next run scheduled for %s.", $formatTime));
 		}
@@ -276,7 +277,7 @@ class PostFlowSchedule {
     /**
      * Gets a WP_Query object for posts eligible for recycling.
      */
-    private function get_recyclable_posts(): ?WP_Query {
+    private function get_recyclable_posts(){
         $recycle_conf = $this->config['recycle'];
 
         $args = [
@@ -313,9 +314,9 @@ class PostFlowSchedule {
 			}
 		}
 
-        $args = apply_filters('pfs_recycle_query', $args);
+        $args = apply_filters('postfl_recycle_query', $args);
 
-        return new WP_Query($args);
+        return new \WP_Query($args);
     }
 
     /**
@@ -445,7 +446,7 @@ class PostFlowSchedule {
      */
     private function write_log(string $msg, string $level_str = 'info'): void {
         global $wpdb;
-        $table_name = $wpdb->prefix . 'pfs_log';
+        $table_name = $wpdb->prefix . 'postfl_log';
 
         $levels = ['error' => 0, 'critical' => 1, 'info' => 2];
         $level = $levels[$level_str] ?? 2;
