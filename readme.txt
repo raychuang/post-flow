@@ -1,6 +1,7 @@
 === Post Flow ===
 Contributors: rayhome1987
 Plugin Name: Post Flow
+Requires PHP: 7.0
 Requires at least: 5.8
 Tested up to: 6.8
 Stable Tag: 1.0.1
@@ -26,4 +27,13 @@ Effortless Automation: Once configured, Post Flow operates in the background, fr
 Flexible Scheduling Options: Define custom schedules based on weekdays, specific times, post types, categories, and even authors, giving you granular control over your content's journey.
 Smart Recycling Modes: Choose between re-publishing your oldest content, or intelligently re-introducing posts published on the same date in previous years for a perfectly time-sensitive touch.
 Debug & Activity Logging: Keep track of Post Flow's operations with detailed activity logs, ensuring transparency and easy troubleshooting.
-With Post Flow, your website will no longer just have content – it will flow with it. Give your visitors a truly dynamic and engaging experience. Install Post Flow today and transform your publishing strategy!
+With Post Flow, your website will no longer just have content it will flow with it. Give your visitors a truly dynamic and engaging experience. Install Post Flow today and transform your publishing strategy!
+
+== Screenshots ==
+1. settings
+2. log console
+
+== Changelog ==
+
+= 1.0.1 =
+* First version.
