@@ -41,17 +41,13 @@ With Post Flow, your website will no longer just have content it will flow with 
 If you have specific needs for a WordPress theme or plugin, feel free to contact me. I will collect user requests and may develop new themes or plugins to address common problems and needs.
 
 == Screenshots ==
-1. Add an external image in the image block.
-2. Bulk add external images to the media library.
-
-== Screenshots ==
 1. settings
 2. log console
 
 == Changelog ==
 
 = 1.0.2 =
-* Add Chinese Sim translation files
+* Add Chinese translation files
 
 = 1.0.1 =
 * First version.

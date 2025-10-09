@@ -2,7 +2,16 @@
   "name": "post-flow",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
+  "main": "build/index.js",
+  "files": [
+    "build",
+    "src",
+    "languages",
+    "post-flow.php",
+    "PostFlowSchedule.php",
+    "readme.txt",
+    "LICENSE.txt"
+  ],
   "scripts": {
     "build": "wp-scripts build",
     "start": "wp-scripts start",
