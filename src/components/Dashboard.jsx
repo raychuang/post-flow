@@ -6,6 +6,66 @@ import { MultiSelectControl } from '@codeamp/block-components';
 import LogViewer from './LogViewer';
 import Notices from './Notice'
 
+// 内置时间单位选项
+const timeUnitOptions = [
+	{
+		key: 'seconds',
+		name: __('Seconds', 'post-flow'),
+	},
+	{
+		key: 'minutes',
+		name: __('Minutes', 'post-flow'),
+	},
+	{
+		key: 'hours',
+		name: __('Hours', 'post-flow'),
+	},
+	{
+		key: 'days',
+		name: __('Days', 'post-flow'),
+	},
+];
+
+const scheduleOptions = {
+	type: {
+		label: __('Type', 'post-flow'),
+		options: [
+			{
+				label: __('Disallow', 'post-flow'),
+				value: false
+			},
+			{
+				label: __('Allow', 'post-flow'),
+				value: true
+			},
+		],
+	},
+	weekday: {
+		label: __('Weekday', 'post-flow'),
+		options: [
+			{label: __('All Weekday', 'post-flow'), value: 0},
+			{label: __('Monday', 'post-flow'), value: 1},
+			{label: __('Tuesday', 'post-flow'), value: 2},
+			{label: __('Wednesday', 'post-flow'), value: 3},
+			{label: __('Thursday', 'post-flow'), value: 4},
+			{label: __('Friday', 'post-flow'), value: 5},
+			{label: __('Saturday', 'post-flow'), value: 6},
+			{label: __('Sunday', 'post-flow'), value: 7},
+		],
+	},
+	timefrom: {
+		label: __('Time From', 'post-flow'),
+		type: 'time',
+		placeholder: '00:00',
+	},
+	timeto: {
+		label: __('Time To', 'post-flow'),
+		type: 'time',
+		placeholder: '23:59',
+	},
+};
+
+
 const Dashboard = () => {
 	const [settings, setSettings] = useState(window.postfl_data.default_settings || {});
 	const saveSettings = useSaveSettings();
@@ -17,9 +77,6 @@ const Dashboard = () => {
 			}
 		});
     }, [] );
-
-	const scheduleOptions = window.postfl_data.schedule_options
-	const timeUnitOptions = window.postfl_data.time_units;
 
 	const [scheduleRow, setScheduleRow] = useState({
 		type: false,
@@ -47,7 +104,6 @@ const Dashboard = () => {
 		saveSettings(newSettings);
 	}
 	const displayScheduleRow = (row) => {
-		console.log(row,scheduleOptions.weekday.options);
 		const typeLabel=row.type ? scheduleOptions.type.options[1] : scheduleOptions.type.options[0];
 		const weekdayLabel=scheduleOptions.weekday.options.find((item) => item.value == row.weekday);
 
@@ -210,24 +266,30 @@ const Dashboard = () => {
 					<PanelRow>
 						<div className="form-row">
 							<SelectControl
-								label={scheduleOptions.type.label}
+								label={__( scheduleOptions.type.label, 'post-flow' )}
 								onChange={(val) => {setScheduleRow({...scheduleRow, type: val})}}
 								value={scheduleRow.type}
-								options={scheduleOptions.type.options}
+								options={scheduleOptions.type.options.map(option => ({
+									...option,
+									label: __( option.label, 'post-flow' )
+								}))}
 							/>
 							<SelectControl
-								label={scheduleOptions.weekday.label}
+								label={__( scheduleOptions.weekday.label, 'post-flow' )}
 								onChange={(val) => {setScheduleRow({...scheduleRow, weekday: val})}}
-								options={scheduleOptions.weekday.options}
+								options={scheduleOptions.weekday.options.map(option => ({
+									...option,
+									label: __( option.label, 'post-flow' )
+								}))}
 							/>
 							<TextControl
-								label={scheduleOptions.timefrom.label}
+								label={__( scheduleOptions.timefrom.label, 'post-flow' )}
 								value={scheduleRow.timefrom}
 								onChange={(val)=>{setScheduleRow({...scheduleRow, timefrom: val})}}
 								type="time"
 							/>
 							<TextControl
-								label={scheduleOptions.timeto.label}
+								label={__( scheduleOptions.timeto.label, 'post-flow' )}
 								value={scheduleRow.timeto}
 								onChange={(val)=>{setScheduleRow({...scheduleRow, timeto: val})}}
 								type="time"

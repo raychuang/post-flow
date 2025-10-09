@@ -2,9 +2,10 @@
 Contributors: rayhome1987
 Plugin Name: Post Flow
 Requires PHP: 7.0
+Tags: post schedule, schedule calendar, auto scheduler,schedule post, schedule, auto post, automate posts, queue posts, auto publish
 Requires at least: 5.8
 Tested up to: 6.8
-Stable Tag: 1.0.1
+Stable Tag: 1.0.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -29,11 +30,28 @@ Smart Recycling Modes: Choose between re-publishing your oldest content, or inte
 Debug & Activity Logging: Keep track of Post Flow's operations with detailed activity logs, ensuring transparency and easy troubleshooting.
 With Post Flow, your website will no longer just have content it will flow with it. Give your visitors a truly dynamic and engaging experience. Install Post Flow today and transform your publishing strategy!
 
+---
+**Other resources**
+
+*   Check out my other plugin, "[Linked Media Without Import](https://wordpress.org/plugins/linked-media-without-import/)", allows you to use images from external URLs in your media library without actually downloading them to your server.
+*   I have also written a beginner's guide, "[A Tutorial on Developing WordPress Plugins with React](https://sitebillion.com/posts/wp-react-plugin)", to help you get started with plugin development.
+
+**Get in Touch**
+
+If you have specific needs for a WordPress theme or plugin, feel free to contact me. I will collect user requests and may develop new themes or plugins to address common problems and needs.
+
+== Screenshots ==
+1. Add an external image in the image block.
+2. Bulk add external images to the media library.
+
 == Screenshots ==
 1. settings
 2. log console
 
 == Changelog ==
+
+= 1.0.2 =
+* Add Chinese Sim translation files
 
 = 1.0.1 =
 * First version.

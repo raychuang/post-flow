@@ -4,10 +4,12 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
     "build": "wp-scripts build",
     "start": "wp-scripts start",
-		"package": "git archive --format=zip --output=post-flow.zip HEAD && zip -ur post-flow.zip build -x '*/.*'"
+    "package": "wp-scripts plugin-zip",
+    "make-pot": "wp i18n make-pot . languages/post-flow.pot --exclude=node_modules,build",
+    "make-json": "wp i18n make-json languages --no-purge --use-map='{\"src/index.js\":\"build/index.js\",\"src/utils/utils.js\":\"build/index.js\", \"src/components/Dashboard.jsx\":\"build/index.js\",\"src/components/LogViewer.jsx\":\"build/index.js\"}'",
+    "make-mo": "wp i18n make-mo languages"
   },
   "keywords": [],
   "author": "Tensor Ray. <rayhome1987@gmail.com>",

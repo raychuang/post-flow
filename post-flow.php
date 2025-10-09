@@ -4,7 +4,7 @@
  * Description:       Post Flow designed to transform your content strategy from static to dynamic. Post Flow intelligently schedules and republishes your posts, ensuring a continuous, vibrant stream of content that keeps your website feeling fresh and engaging for your visitors.
  * Requires at least: 5.8
  * Requires PHP:      7.4
- * Version:           1.0.1
+ * Version:           1.0.2
  * Author:            Tensor Ray
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
@@ -19,7 +19,7 @@ require_once plugin_dir_path(__FILE__) . 'PostFlowSchedule.php';
 
 define('POSTFL_OPTION_NAME', 'postfl_settings');
 define('POSTFL_PLUGIN_FILE', __FILE__);
-define('POSTFL_SETTING_VERSION', '1.0.1');
+define('POSTFL_SETTING_VERSION', '1.0.2');
 
 final class PostFL_Manager {
 
@@ -167,8 +167,6 @@ final class PostFL_Manager {
                 'publish_cates' => $this->get_publish_cates(),
                 'publish_status' => $this->get_publish_status(),
                 'publish_authors' => $this->get_authors(),
-				'time_units' => $this->time_units(),
-				'schedule_options' => $this->schedule_options(),
             ]
         );
 
@@ -182,67 +180,6 @@ final class PostFL_Manager {
             $asset['version']
         );
     }
-
-	private function schedule_options() {
-		return array(
-			'type' => array(
-				'label'=> __('Type', 'post-flow'),
-				'options' => array(
-					array(
-						'label' => __('Disallow', 'post-flow'),
-						'value' =>false
-					),
-					array(
-						'label' => __('Allow', 'post-flow'),
-						'value' => true
-					),
-				),
-			),
-			'weekday' =>array(
-				'label' => __('Weekday', 'post-flow'),
-				'options' => array(
-					array('label' => __('All Weekday', 'post-flow'), 'value' => 0),
-					array('label' => __('Monday', 'post-flow'), 'value' => 1),
-					array('label' => __('Tuesday', 'post-flow'), 'value' => 2),
-					array('label' => __('Wednesday', 'post-flow'), 'value' => 3),
-					array('label' => __('Thursday', 'post-flow'), 'value' => 4),
-					array('label' => __('Friday', 'post-flow'), 'value' => 5),
-					array('label' => __('Saturday', 'post-flow'), 'value' => 6),
-					array('label' => __('Sunday', 'post-flow'), 'value' => 7),
-				),
-			),
-			'timefrom' => array(
-				'label' => __('Time From', 'post-flow'),
-				'type' => 'time',
-				'placeholder' => '00:00',
-			),
-			'timeto' => array(
-				'label' => __('Time To', 'post-flow'),
-				'type' => 'time',
-				'placeholder' => '23:59',
-			),
-		);
-	}
-	private function time_units() {
-		return array(
-			array(
-				'key' => 'seconds',
-				'name' => __('Seconds', 'post-flow'),
-			),
-			array(
-				'key' => 'minutes',
-				'name' => __('Minutes', 'post-flow'),
-			),
-			array(
-				'key' => 'hours',
-				'name' => __('Hours', 'post-flow'),
-			),
-			array(
-				'key' => 'days',
-				'name' => __('Days', 'post-flow'),
-			),
-		);
-	}
 
     private function get_publish_types() {
 		$array=array();
